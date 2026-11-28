@@ -72,5 +72,6 @@
     <module>data/jdbc-template</module>
     <module>data/transactions</module>
     <module>data/tx-propagation</module>
+    <module>data/spring-data-jpa</module>
   </modules>
 </project>

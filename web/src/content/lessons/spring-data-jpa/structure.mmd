@@ -1,0 +1,37 @@
+classDiagram
+  direction LR
+  class Repository {
+    <<marker>>
+  }
+  class CrudRepository {
+    <<interface>>
+    +save(T) T
+    +findById(ID) Optional~T~
+    +count() long
+    +deleteById(ID)
+  }
+  class PagingAndSortingRepository {
+    <<interface>>
+    +findAll(Pageable) Page~T~
+    +findAll(Sort) Iterable~T~
+  }
+  class JpaRepository {
+    <<interface>>
+    +flush()
+    +saveAndFlush(T) T
+  }
+  class AthleteRepository {
+    <<your interface>>
+    +findByName(String) Optional~Athlete~
+    +findByDivisionOrderByNameAsc(String) List~Athlete~
+    +moveAll(from, to) int
+  }
+  class SimpleJpaRepository {
+    <<generated proxy target>>
+  }
+  Repository <|-- CrudRepository
+  CrudRepository <|-- PagingAndSortingRepository
+  PagingAndSortingRepository <|-- JpaRepository
+  JpaRepository <|-- AthleteRepository
+  JpaRepository <|.. SimpleJpaRepository
+  SimpleJpaRepository --> EntityManager
