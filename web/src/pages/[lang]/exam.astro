@@ -1,0 +1,89 @@
+---
+import '../../styles/lesson.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { listLessons } from '../../lib/lessons';
+import { buildPool, EXAM_MINUTES, EXAM_QUESTIONS, PASS_RATIO } from '../../lib/exam';
+import { CATEGORIES } from '../../engine/types';
+import { locales, t, type Locale } from '../../i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const pool = buildPool(await listLessons(), lang);
+const sections = Object.fromEntries(CATEGORIES.map((c) => [c, t(lang, c)]));
+const total = Math.min(EXAM_QUESTIONS, pool.length);
+// `<` is escaped so the JSON can never close the script element.
+const data = JSON.stringify({ pool, sections, total, minutes: EXAM_MINUTES, pass: PASS_RATIO }).replace(/</g, '\\u003c');
+const perSection = CATEGORIES.map((c) => ({ cat: c, n: pool.filter((q) => q.category === c).length }));
+---
+<BaseLayout lang={lang} title={`${t(lang, 'exam')} — spring2learn`} description={t(lang, 'examIntro')} path="/exam/">
+  <div class="exam" data-exam
+    data-msg-correct={t(lang, 'correct')}
+    data-msg-your={t(lang, 'examYourAnswer')}
+    data-msg-right={t(lang, 'examCorrectAnswer')}
+    data-msg-unanswered={t(lang, 'examUnanswered')}
+    data-msg-pass={t(lang, 'examPass')}
+    data-msg-fail={t(lang, 'examFail')}
+    data-msg-score={t(lang, 'score')}>
+    <header class="exam__head">
+      <h1>{t(lang, 'exam')}</h1>
+      <p class="exam__intro">{t(lang, 'examIntro')}</p>
+      <ul class="exam__facts" role="list">
+        <li><strong>{total}</strong> {t(lang, 'examQuestions')}</li>
+        <li><strong>{EXAM_MINUTES}</strong> {t(lang, 'minutes')}</li>
+        <li>{t(lang, 'examPass')}</li>
+      </ul>
+      <p class="exam__pool">{pool.length} {t(lang, 'examQuestions')}: {perSection.map((s) => `${t(lang, s.cat)} ${s.n}`).join(' · ')}</p>
+      <p data-js-only><button class="btn btn--accent" type="button" data-action="start">{t(lang, 'examStart')}</button></p>
+      <noscript><p>JavaScript is required for the timed mock exam; every question is also in its lesson quiz.</p></noscript>
+    </header>
+
+    <div class="exam__bar" data-bar hidden>
+      <span>{t(lang, 'examTime')}: <strong data-timer>--:--</strong></span>
+      <span data-progress></span>
+      <button class="btn btn--accent" type="button" data-action="finish">{t(lang, 'examFinish')}</button>
+    </div>
+
+    <form class="quiz exam__form" data-form hidden novalidate></form>
+
+    <section class="exam__result" data-result hidden aria-live="polite">
+      <h2 data-verdict></h2>
+      <p class="exam__score" data-score></p>
+      <h3>{t(lang, 'examBySection')}</h3>
+      <table class="exam__table" data-sections></table>
+      <h3>{t(lang, 'examReview')}</h3>
+      <ol class="exam__review" data-review></ol>
+      <p><button class="btn btn--accent" type="button" data-action="restart">{t(lang, 'examRestart')}</button></p>
+    </section>
+    <script type="application/json" data-exam-data set:html={data} />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/exam';
+</script>
+
+<style is:global>
+  .exam { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 20px; }
+  .exam__intro, .exam__pool { color: var(--muted); margin: 8px 0 0; }
+  .exam__facts { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .exam__facts li { border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 12px; background: var(--surface); }
+  .exam__bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--pop-shadow); }
+  .exam__bar[hidden], .exam__form[hidden], .exam__result[hidden] { display: none; }
+  .exam__meta { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .exam__result { background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 20px; display: grid; gap: 10px; }
+  .exam__result.is-pass h2 { color: var(--accent-ink); }
+  .exam__result.is-fail h2 { color: var(--danger); }
+  .exam__score { font-size: 1.4rem; font-weight: 700; margin: 0; }
+  .exam__table { border-collapse: collapse; width: 100%; }
+  .exam__table td { border-bottom: 1px solid var(--line); padding: 6px 4px; }
+  .exam__table td:last-child { text-align: right; font-weight: 700; }
+  .exam__review { display: grid; gap: 12px; padding-left: 1.2rem; }
+  .exam__review li { overflow-wrap: anywhere; }
+  .exam__review p { margin: 4px 0 0; }
+  .exam__wrong { color: var(--danger); }
+  .exam__right { color: var(--accent-ink); }
+</style>
