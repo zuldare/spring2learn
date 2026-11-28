@@ -10,7 +10,7 @@ for path in sys.argv[1:]:
         m = re.match(r'^(\s*-\s+|\s*(?:q|explain|intent|summary|title):\s+)(.*)$', line)
         if m and not re.match(r'^\s*-\s+(q|options|answer|explain):', line):
             head, val = m.group(1), m.group(2)
-            if val and val[0] not in '"\'[{' and (': ' in val or val.endswith(':') or val[0] in '@`*&!%|>#' or ' #' in val):
+            if val and val[0] not in '"\'[{' and (': ' in val or val.endswith(':') or val[0] in '@`*&!%|>#' or ' #' in val or val.strip().isdigit() or val.strip() in ('true', 'false', 'null', 'yes', 'no')):
                 val = '"' + val.replace('\\', '\\\\').replace('"', '\\"') + '"'
                 line = head + val
                 changed += 1

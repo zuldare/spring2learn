@@ -47,8 +47,8 @@ quiz:
     explain: Las anotaciones de Bean Validation solo declaran reglas. Hace falta @Valid en el parámetro para que Spring las compruebe; si fallan, lanza MethodArgumentNotValidException, que se traduce a 400.
   - q: El cliente envía Accept application/xml y el método solo produce JSON. ¿Qué código responde Spring?
     options:
-      - 400
-      - 404
+      - "400"
+      - "404"
       - 406 Not Acceptable
       - 415 Unsupported Media Type
     answer: 2
