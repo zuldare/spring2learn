@@ -79,5 +79,6 @@
     <module>testing/spring-test</module>
     <module>testing/boot-test</module>
     <module>security/security-architecture</module>
+    <module>security/security-authorization</module>
   </modules>
 </project>

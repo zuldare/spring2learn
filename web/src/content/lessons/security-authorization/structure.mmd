@@ -1,0 +1,14 @@
+flowchart TB
+  req(["Request (already authenticated or anonymous)"]) --> csrf{"State-changing method<br/>without CSRF token?"}
+  csrf -- yes --> f403a["403 (CsrfFilter)"]
+  csrf -- no --> url{"AuthorizationFilter:<br/>first matching requestMatchers rule"}
+  url -- "permitAll / rule satisfied" --> mvc["DispatcherServlet → controller"]
+  url -- "denied" --> who{"Anonymous?"}
+  who -- yes --> f401["401 (AuthenticationEntryPoint)"]
+  who -- no --> f403b["403 (AccessDeniedHandler)"]
+  mvc --> pre{"@PreAuthorize / @Secured / @RolesAllowed<br/>on the service proxy"}
+  pre -- false --> f403c["AccessDeniedException → 403"]
+  pre -- true --> run["method runs"]
+  run --> post{"@PostAuthorize<br/>(returnObject)"}
+  post -- false --> f403c
+  post -- true --> ok["200"]
