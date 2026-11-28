@@ -71,5 +71,6 @@
     <module>core/aop-advice</module>
     <module>data/jdbc-template</module>
     <module>data/transactions</module>
+    <module>data/tx-propagation</module>
   </modules>
 </project>

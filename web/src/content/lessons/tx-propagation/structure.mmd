@@ -1,0 +1,10 @@
+flowchart TB
+  call(["@Transactional method is called"]) --> q{"Is a transaction<br/>in progress?"}
+  q -- yes --> y1["REQUIRED / SUPPORTS / MANDATORY<br/>join it"]
+  q -- yes --> y2["REQUIRES_NEW<br/>suspend it, open a new one"]
+  q -- yes --> y3["NESTED<br/>savepoint inside it"]
+  q -- yes --> y4["NOT_SUPPORTED<br/>suspend it, run without"]
+  q -- yes --> y5["NEVER<br/>IllegalTransactionStateException"]
+  q -- no --> n1["REQUIRED / REQUIRES_NEW / NESTED<br/>open a new one"]
+  q -- no --> n2["SUPPORTS / NOT_SUPPORTED / NEVER<br/>run without"]
+  q -- no --> n3["MANDATORY<br/>IllegalTransactionStateException"]

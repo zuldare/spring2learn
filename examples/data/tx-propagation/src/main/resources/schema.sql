@@ -1,0 +1,14 @@
+CREATE TABLE booking (
+    id      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    athlete VARCHAR(80) NOT NULL
+);
+
+CREATE TABLE audit (
+    id      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    message VARCHAR(200) NOT NULL
+);
+
+CREATE TABLE points (
+    athlete VARCHAR(80) PRIMARY KEY,
+    points  INT NOT NULL
+);
