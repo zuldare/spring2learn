@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant C as ApplicationContext
+  participant F as BeanFactoryPostProcessor
+  participant B as DoorController
+  participant P as BeanPostProcessor
+  C->>F: postProcessBeanFactory(definitions)
+  Note over F: edits recipes (capacity=20, ${…})
+  C->>B: 1 new DoorController()
+  C->>B: 2 inject (@Autowired setters/fields, properties)
+  C->>B: 3 setBeanName() (Aware)
+  C->>P: 4 postProcessBeforeInitialization
+  C->>B: 5 @PostConstruct
+  C->>B: 6 afterPropertiesSet()
+  C->>B: 7 initMethod
+  C->>P: 8 postProcessAfterInitialization (may return a proxy)
+  Note over C,B: bean in use
+  C->>B: 10 @PreDestroy
+  C->>B: 11 destroy()
+  C->>B: 12 destroyMethod

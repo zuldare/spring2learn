@@ -66,5 +66,6 @@
     <module>core/component-scan</module>
     <module>core/bean-scopes</module>
     <module>core/properties-profiles</module>
+    <module>core/bean-lifecycle</module>
   </modules>
 </project>
