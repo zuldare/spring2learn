@@ -83,5 +83,6 @@
     <module>boot/boot-intro</module>
     <module>boot/auto-configuration</module>
     <module>boot/boot-properties</module>
+    <module>boot/actuator</module>
   </modules>
 </project>

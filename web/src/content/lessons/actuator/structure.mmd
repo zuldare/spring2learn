@@ -1,0 +1,35 @@
+classDiagram
+  direction LR
+  class HealthEndpoint {
+    <<endpoint health>>
+  }
+  class InfoEndpoint {
+    <<endpoint info>>
+  }
+  class MetricsEndpoint {
+    <<endpoint metrics>>
+  }
+  class BoxStatusEndpoint {
+    <<@Endpoint boxstatus>>
+    +status() @ReadOperation
+    +rowers(int) @WriteOperation
+  }
+  class EquipmentHealthIndicator {
+    <<HealthIndicator>>
+    +health() Health
+  }
+  class BoxInfoContributor {
+    <<InfoContributor>>
+    +contribute(Info.Builder)
+  }
+  class MeterRegistry {
+    <<Micrometer>>
+    +counter / timer / gauge
+  }
+  class BookingService {
+    <<@Service>>
+  }
+  HealthEndpoint --> EquipmentHealthIndicator : aggregates (DOWN → 503)
+  InfoEndpoint --> BoxInfoContributor : collects
+  MetricsEndpoint --> MeterRegistry : reads
+  BookingService --> MeterRegistry : box.bookings{wod}
