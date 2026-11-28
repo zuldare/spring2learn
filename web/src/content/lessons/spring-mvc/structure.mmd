@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor B as Browser
+  participant T as Embedded Tomcat
+  participant D as DispatcherServlet
+  participant M as HandlerMapping
+  participant A as HandlerAdapter
+  participant C as ScheduleController
+  participant V as ViewResolver
+  B->>T: GET /schedule?day=mon
+  T->>D: service(request)
+  D->>M: getHandler(request)
+  M-->>D: ScheduleController.day(String, Model)
+  D->>A: handle(request, handler)
+  A->>C: day("mon", model) with converted params
+  C-->>A: "schedule" (logical view name)
+  A-->>D: ModelAndView
+  D->>V: resolveViewName("schedule")
+  V-->>D: templates/schedule.html
+  D-->>B: rendered HTML
+  Note over D,C: with @ResponseBody / @RestController an HttpMessageConverter writes the body instead of a view

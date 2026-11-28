@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="utf-8"><title>Box schedule</title></head>
+<body>
+<h1 th:text="'Classes on ' + ${day}">Classes</h1>
+<ul>
+  <li th:each="c : ${classes}" th:text="${c.time} + ' ' + ${c.wod} + ' (' + ${c.coach} + ')'">06:00 Fran</li>
+</ul>
+</body>
+</html>

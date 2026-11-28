@@ -73,5 +73,6 @@
     <module>data/transactions</module>
     <module>data/tx-propagation</module>
     <module>data/spring-data-jpa</module>
+    <module>web/spring-mvc</module>
   </modules>
 </project>
