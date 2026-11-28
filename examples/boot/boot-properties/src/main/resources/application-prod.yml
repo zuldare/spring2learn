@@ -1,0 +1,3 @@
+# Only loaded when the "prod" profile is active; overrides application.yml
+box:
+  max-athletes: 20

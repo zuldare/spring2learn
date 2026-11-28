@@ -82,5 +82,6 @@
     <module>security/security-authorization</module>
     <module>boot/boot-intro</module>
     <module>boot/auto-configuration</module>
+    <module>boot/boot-properties</module>
   </modules>
 </project>

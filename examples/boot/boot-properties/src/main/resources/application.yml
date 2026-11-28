@@ -1,0 +1,11 @@
+box:
+  name: CrossFit Norte
+  max-athletes: 12          # kebab-case: the canonical form
+  class-duration: 60m       # converted to java.time.Duration
+  plans:
+    - monthly
+    - ten-pack
+    - drop-in
+  address:
+    street: Calle del Box 1
+    city: Madrid

@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph sources["Property sources, highest priority first"]
+    direction TB
+    t["test properties"] --> cli["--command-line args"] --> json["SPRING_APPLICATION_JSON"] --> sys["-D system properties"] --> env["OS environment variables"] --> prof["application-{profile}.yml<br/>(outside jar, then inside)"] --> app["application.yml<br/>(outside jar, then inside)"] --> ps["@PropertySource"] --> def["default properties"]
+  end
+  sources --> e["«Environment»"]
+  e --> b["Binder<br/>relaxed binding, type conversion"]
+  b --> p["BoxProperties<br/>«@ConfigurationProperties(prefix = box)»"]
+  b -. "@Validated" .-> v{"Bean Validation"}
+  v -- invalid --> fail["startup fails"]
+  p --> s["BoxInfoService (injected)"]
