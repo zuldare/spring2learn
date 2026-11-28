@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor U as Athlete
+  participant D as DelegatingFilterProxy
+  participant F as FilterChainProxy
+  participant B as BasicAuthenticationFilter
+  participant M as ProviderManager
+  participant P as DaoAuthenticationProvider
+  participant S as UserDetailsService
+  participant E as PasswordEncoder
+  participant H as SecurityContextHolder
+  U->>D: GET /api/me (Authorization: Basic …)
+  D->>F: delegate to bean springSecurityFilterChain
+  F->>B: SecurityFilterChain for /api/**
+  B->>M: authenticate(UsernamePasswordAuthenticationToken)
+  M->>P: supports(token)? authenticate
+  P->>S: loadUserByUsername("marta")
+  S-->>P: UserDetails (hash, ROLE_COACH)
+  P->>E: matches(raw, hash)
+  alt valid
+    P-->>B: authenticated Authentication (credentials erased)
+    B->>H: setAuthentication()
+    B->>B: continue chain → AuthorizationFilter → DispatcherServlet
+  else invalid
+    P-->>B: BadCredentialsException → 401
+  end
