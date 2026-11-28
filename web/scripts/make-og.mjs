@@ -1,4 +1,4 @@
-// Generates public/og.png (1200x630) from the Strategy scene's `recap` step.
+// Generates public/og.png (1200x630) from the IoC container scene's `recap` step.
 // Usage: pnpm -C web og   (needs a system `chromium`; set CHROMIUM=/path to override)
 // The image is committed; re-run only when the scene or the brand changes.
 import { execFileSync } from 'node:child_process';
@@ -16,7 +16,7 @@ const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro
 const { createServer } = await import(astroRequire.resolve('vite'));
 const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 const { renderScene } = await vite.ssrLoadModule('/src/engine/render.ts');
-const { default: scene } = await vite.ssrLoadModule('/src/content/lessons/strategy/scene.ts');
+const { default: scene } = await vite.ssrLoadModule('/src/content/lessons/ioc-container/scene.ts');
 await vite.close();
 
 // The recap step's snapshot, as the lesson player shows it. Items the step
@@ -29,7 +29,7 @@ const svg = renderScene(
     entities: scene.entities.filter((e) => visible.has(e.id)),
     links: scene.links.filter((l) => visible.has(l.from) && visible.has(l.to)),
   },
-  { step, label: 'Strategy pattern' },
+  { step, label: 'The IoC container' },
 );
 
 // Paper tokens inlined as :root vars, so the same engine.css styles the raster.

@@ -230,3 +230,10 @@ main:focus { outline: none; }
 .callout--exam { border-left-color: var(--warn); border-left-width: 6px; }
 .callout--exam::before { content: var(--exam-kicker, 'Exam'); display: block; margin-bottom: 0.3em; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warn); }
 :lang(es) .callout--exam { --exam-kicker: 'Examen'; }
+
+/* Fenced code blocks inside lesson prose (pom snippets, jar layouts): scroll inside, never widen the panel. */
+.prose pre { max-width: 100%; overflow-x: auto; margin: 0 0 1em; padding: 0.6rem 0.8rem; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; font-size: 0.85em; line-height: 1.45; }
+.prose pre code { background: none; border: 0; padding: 0; white-space: pre; }
+.prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 1em; font-size: 0.9em; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }

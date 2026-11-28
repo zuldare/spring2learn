@@ -71,3 +71,8 @@ a.start-here__link:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px
 
 @media (prefers-reduced-motion: reduce) { a.start-here__link:hover { transform: none; } }
 .start-here__exam { display: flex; justify-content: center; margin-top: 16px; }
+/* Section names plus "8 lessons · 106 min" don't fit side by side on the narrowest phones. */
+@media (max-width: 419.98px) {
+  .start-here__link { flex-wrap: wrap; }
+  .start-here__meta { margin-left: calc(1.7em + 12px); white-space: normal; }
+}

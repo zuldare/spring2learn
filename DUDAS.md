@@ -19,6 +19,12 @@ Preguntas que me han surgido trabajando en modo noche. Para cada una he tomado u
   4. Node 26 lo fija `engines.node`. No hacen falta variables de entorno.
   O desde la terminal: `npm i -g vercel`, luego `! vercel login` y `vercel link` dentro de `web/`, y te ayudo con el resto.
 - **Q6. URL y nombre.** He usado `spring2learn.vercel.app` y `github.com/zuldare/spring2learn` como URLs provisionales (canonical, sitemap, enlaces «Ejecútalo»). ¿Son esas? *(Decisión provisional: sí.)*
-- **Q7. Imagen Open Graph.** `web/public/og.png` es todavía la de patterns2learn. El script `pnpm og` la regenera a partir de una escena, pero hay que elegir cuál. *(Decisión provisional: pendiente, no bloquea en local.)*
+- **Q7. Imagen Open Graph (resuelta).** Regenerada con `pnpm og` a partir de la escena del contenedor IoC. Si prefieres otra escena, cambia la ruta en `web/scripts/make-og.mjs`.
 - **Q8. Donaciones y autor.** He dejado el mismo enlace de PayPal, LinkedIn y GitHub que en patterns2learn. *(Decisión provisional: los mismos.)*
 - **Q9. Motor compartido.** El motor isométrico está copiado; los arreglos que hagas en uno no llegan al otro. ¿Te interesa extraerlo a un paquete común más adelante? *(Decisión provisional: copiado.)*
+
+## Sobre el contenido
+
+- **Q10. Revisión técnica.** Cada afirmación de las lecciones que tiene un comportamiento comprobable está respaldada por un test en `examples/` (≈ 140 tests), pero los textos no los ha revisado una segunda persona. Te recomiendo leer primero las lecciones de AOP, transacciones y seguridad, que son las más densas. *(Decisión provisional: publicadas tal cual.)*
+- **Q11. Número de preguntas.** Hay 6 preguntas por lección (138 en total). Si quieres un simulacro más variado, se pueden añadir hasta 8 por lección sin tocar código. *(Decisión provisional: 6.)*
+- **Q12. Cosas del examen que he dejado fuera o solo menciono.** Configuración XML de beans, `@Autowired` sobre campos con `@Qualifier` personalizados, Spring Data REST, WebFlux/`WebClient` (solo se menciona) y OAuth2/JWT. La guía 2V0-72.22 apenas los cubre; si tu convocatoria los incluye, son candidatos a lecciones nuevas. *(Decisión provisional: fuera.)*

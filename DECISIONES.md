@@ -40,3 +40,13 @@ Registro de las decisiones tomadas en modo noche (2026-11-28), sin poder consult
 | T10 | `SITE_URL` provisional `https://spring2learn.vercel.app` y `REPO_URL` `https://github.com/zuldare/spring2learn` | — | Supuestos; ver duda Q4 |
 | T11 | **Git**: repo `zuldare/spring2learn` creado a petición tuya durante la noche (privado al crearlo; lo hiciste público tú), rama `main`, commits por bloques de lecciones (trunk-based, como patterns2learn) | Público desde el principio | Cambiar a público es fácil; deshacer una publicación, no (ver DUDAS Q5) |
 | T12 | Se mantienen las guardas de calidad de patterns2learn: validador de lecciones en el build, test e2e de solapes en todos los pasos de todos los diagramas, contraste AA, chuletas que imprimen | Relajarlas para ir más rápido | Son lo que permite fiarse del ritmo |
+
+## Añadidas durante la noche
+
+| # | Decisión | Alternativas descartadas | Motivo |
+|---|---|---|---|
+| T13 | Script **`web/scripts/check-lesson.sh <slug>`**: comillas YAML automáticas, validación unitaria y guarda de solapes contra `pnpm dev` en el puerto 4331, con código de salida | Lanzar la suite completa en cada lección | Bucle de unos segundos por lección; la suite completa se lanza al final |
+| T14 | **`web/scripts/requiz.py`** reordena opciones de una pregunta para que las respuestas correctas no se concentren en una posición (lo exige un test heredado) | Escribir las preguntas ya equilibradas | Más rápido y sin errores de traducción entre es/en |
+| T15 | El simulacro reutiliza los datos de los cuestionarios (`web/src/lib/exam.ts`): baraja preguntas **y opciones**, y guarda la última nota en `localStorage` (`s2l:exam`) | Banco de preguntas separado | Una sola fuente de verdad; cada pregunta enlaza con su lección |
+| T16 | Los ejemplos de seguridad usan HTTP Basic y `InMemoryUserDetailsManager`/`UserDetailsService` propio, con CSRF activado en la lección de autorización para enseñar el 403 | OAuth2/JWT | Es lo que pregunta el examen; OAuth2 queda en DUDAS Q12 |
+| T17 | En los módulos con varias configuraciones (lite/proxy, «antes»), la app escanea solo su paquete web o excluye el paquete `before`, para que el código de ejemplo «malo» no entre en el contexto | Módulos separados para el «antes» | Mantiene un módulo por lección |

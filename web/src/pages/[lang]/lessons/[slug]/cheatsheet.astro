@@ -123,7 +123,7 @@ const related = recap.related.map((slug) => ({ slug, title: titles.get(slug) ?? 
   .sheet__svg { border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 8px; overflow: hidden; }
   .sheet__svg svg { display: block; width: 100%; height: auto; max-height: 280px; }
   .sheet__uml-figure { margin: 0; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 12px; overflow-x: auto; }
-  .sheet__uml-src { margin: 0; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+  .sheet__uml-src { margin: 0; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
   .sheet__uml-src[data-rendered] { white-space: normal; }
   .sheet__uml-figure svg { display: block; margin: 0 auto; max-width: 100%; height: auto; max-height: 520px; }
   .sheet__code { border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
