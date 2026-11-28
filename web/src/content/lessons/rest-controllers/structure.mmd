@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor C as API client
+  participant D as DispatcherServlet
+  participant J as Jackson converter
+  participant V as Bean Validation
+  participant B as BookingController
+  participant A as ApiErrors «@RestControllerAdvice»
+  C->>D: POST /api/bookings (Content-Type: application/json)
+  D->>J: read body → BookingRequest
+  D->>V: @Valid
+  alt invalid
+    V-->>D: MethodArgumentNotValidException
+    D->>A: @ExceptionHandler
+    A-->>C: 400 ProblemDetail
+  else valid
+    D->>B: create(request)
+    B-->>D: ResponseEntity.created(location).body(booking)
+    D->>J: write Booking → JSON
+    D-->>C: 201 Created + Location
+  end

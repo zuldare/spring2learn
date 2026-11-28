@@ -74,5 +74,6 @@
     <module>data/tx-propagation</module>
     <module>data/spring-data-jpa</module>
     <module>web/spring-mvc</module>
+    <module>web/rest-controllers</module>
   </modules>
 </project>
