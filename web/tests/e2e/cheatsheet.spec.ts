@@ -2,10 +2,10 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
-const titles = { es: 'Strategy', en: 'Strategy' } as const;
+const titles = { es: 'El contenedor IoC', en: 'The IoC container' } as const;
 
 for (const lang of ['es', 'en'] as const) {
-  const url = `/${lang}/lessons/strategy/cheatsheet/`;
+  const url = `/${lang}/lessons/ioc-container/cheatsheet/`;
 
   test(`${lang}: cheatsheet renders and has no horizontal overflow`, async ({ page }) => {
     await page.goto(url);
@@ -19,7 +19,7 @@ for (const lang of ['es', 'en'] as const) {
   });
 
   test(`${lang}: lesson links to the cheatsheet`, async ({ page }) => {
-    await page.goto(`/${lang}/lessons/strategy/`);
+    await page.goto(`/${lang}/lessons/ioc-container/`);
     const link = page.locator('.step-text__sheet a');
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute('href', url);
@@ -40,24 +40,24 @@ for (const slug of lessonSlugs) {
   });
 }
 
-test('the lesson header shows the intent, then the application', async ({ page }) => {
-  await page.goto('/es/lessons/abstract-factory/');
+test('the lesson header shows the key idea, then the story in the box', async ({ page }) => {
+  await page.goto('/es/lessons/java-config/');
   const terms = page.locator('.lesson__lede dt');
-  await expect(terms).toHaveText(['Intención', 'Aplicación']);
-  await expect(page.locator('.lesson__application dd')).toContainText('Fran no es igual');
+  await expect(terms).toHaveText(['Idea clave', 'En el box']);
+  await expect(page.locator('.lesson__application dd')).toContainText('lista de precios');
 });
 
 test('a cheatsheet keeps the course and cheatsheet cards, with itself marked', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/es/lessons/builder/cheatsheet/');
+  await page.goto('/es/lessons/bean-scopes/cheatsheet/');
   await expect(page.locator('#course-tree .tree-card--course')).toBeVisible();
   const current = page.locator('#course-tree .tree-card--sheets [aria-current="page"]');
-  await expect(current).toHaveAttribute('href', '/es/lessons/builder/cheatsheet/');
+  await expect(current).toHaveAttribute('href', '/es/lessons/bean-scopes/cheatsheet/');
   await expect(page.locator('#course-tree .tree-card--course [aria-current]')).toHaveCount(0);
 });
 
 for (const lang of ['es', 'en'] as const) {
-  test(`${lang}: every cheatsheet prints on one A4 page`, async ({ page }) => {
+  test(`${lang}: every cheatsheet prints on at most two A4 pages`, async ({ page }) => {
     test.setTimeout(120_000);
     const over: string[] = [];
     for (const slug of lessonSlugs) {
@@ -66,7 +66,7 @@ for (const lang of ['es', 'en'] as const) {
       await page.emulateMedia({ media: 'print' });
       const pdf = (await page.pdf({ format: 'A4' })).toString('latin1');
       const pages = pdf.match(/\/Type\s*\/Page[^s]/g)?.length ?? 0;
-      if (pages !== 1) over.push(`${slug}: ${pages} pages`);
+      if (pages < 1 || pages > 2) over.push(`${slug}: ${pages} pages`);
       await page.emulateMedia({ media: 'screen' });
     }
     expect(over).toEqual([]);

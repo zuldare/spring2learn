@@ -4,9 +4,9 @@ for (const lang of ['es', 'en'])
   for (const theme of ['paper', 'blueprint', 'dark'])
     test(`${lang}/${theme}: walk all steps with keyboard`, async ({ page }) => {
       await page.addInitScript(t => localStorage.setItem('s2l:theme', JSON.stringify(t)), theme);
-      await page.goto(`/${lang}/lessons/strategy/`);
+      await page.goto(`/${lang}/lessons/ioc-container/`);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      const lesson = page.locator('[data-lesson="strategy"]');
+      const lesson = page.locator('[data-lesson="ioc-container"]');
       await lesson.focus();
       for (let i = 1; i < 9; i++) await page.keyboard.press('ArrowRight');
       await expect(lesson).toHaveAttribute('data-step', 'recap');
@@ -15,11 +15,11 @@ for (const lang of ['es', 'en'])
     });
 
 test('progress survives reload', async ({ page }) => {
-  await page.goto('/en/lessons/strategy/');
+  await page.goto('/en/lessons/ioc-container/');
   await page.click('[data-action="next"]');
   await page.click('[data-action="next"]');
   await page.reload();
-  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'interface');
+  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'injection');
 });
 
 test('works with storage blocked', async ({ page }) => {
@@ -28,7 +28,7 @@ test('works with storage blocked', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
   });
-  await page.goto('/en/lessons/strategy/');
+  await page.goto('/en/lessons/ioc-container/');
   await page.click('[data-action="next"]');
   await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'smell');
   expect(errors).toEqual([]);
@@ -43,7 +43,7 @@ test('root redirects by browser language', async ({ browser }) => {
 });
 
 test('arrow keys on quiz radios move the selection, not the lesson step', async ({ page }) => {
-  await page.goto('/en/lessons/strategy/');
+  await page.goto('/en/lessons/ioc-container/');
   const lesson = page.locator('[data-lesson]');
   await expect(lesson).toHaveAttribute('data-step', 'problem');
   const first = page.locator('input[name="q0"]').first();
@@ -61,7 +61,7 @@ test('arrow keys on quiz radios move the selection, not the lesson step', async 
 test('a malformed #step- hash does not break the lesson', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/en/lessons/strategy/#step-%E0%A4%A');
+  await page.goto('/en/lessons/ioc-container/#step-%E0%A4%A');
   const lesson = page.locator('[data-lesson]');
   await expect(lesson).toHaveAttribute('data-step', 'problem');
   await page.click('[data-action="next"]');
@@ -70,7 +70,7 @@ test('a malformed #step- hash does not break the lesson', async ({ page }) => {
 });
 
 test('a #step- deep link opens that step', async ({ page }) => {
-  await page.goto('/en/lessons/strategy/#step-injection');
+  await page.goto('/en/lessons/ioc-container/#step-injection');
   await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'injection');
   await expect(page.locator('.step-text[data-step-id="injection"]')).toBeVisible();
   await expect(page.locator('.step-text[data-step-id="problem"]')).toBeHidden();
@@ -83,59 +83,59 @@ test.describe('first paint, before the lesson script runs', () => {
   });
 
   test('shows only the first step and its diagram snapshot', async ({ page }) => {
-    await page.goto('/en/lessons/strategy/');
+    await page.goto('/en/lessons/ioc-container/');
     await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'problem');
     await expect(page.locator('.step-text:visible')).toHaveCount(1);
     await expect(page.locator('.step-text[data-step-id="problem"]')).toBeVisible();
     await expect(page.locator('.code-snippet:visible')).toHaveCount(1);
     const shown = await page.locator('.iso-entity:not(.is-hidden)').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.id).sort());
-    expect(shown).toEqual(['athlete', 'controller', 'legacy']);
+    expect(shown).toEqual(['athlete', 'controller', 'email', 'memRepo', 'newing']);
   });
 
   test('resolves a saved step', async ({ page }) => {
     await page.addInitScript(() =>
-      localStorage.setItem('s2l:progress', JSON.stringify({ lessons: { strategy: { step: 2, done: false } } })),
+      localStorage.setItem('s2l:progress', JSON.stringify({ lessons: { "ioc-container": { step: 2, done: false } } })),
     );
-    await page.goto('/en/lessons/strategy/');
-    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'interface');
+    await page.goto('/en/lessons/ioc-container/');
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'injection');
     await expect(page.locator('.step-text:visible')).toHaveCount(1);
   });
 
   test('a valid hash wins over the saved step', async ({ page }) => {
     await page.addInitScript(() =>
-      localStorage.setItem('s2l:progress', JSON.stringify({ lessons: { strategy: { step: 2, done: false } } })),
+      localStorage.setItem('s2l:progress', JSON.stringify({ lessons: { "ioc-container": { step: 2, done: false } } })),
     );
-    await page.goto('/en/lessons/strategy/#step-extend');
-    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'extend');
+    await page.goto('/en/lessons/ioc-container/#step-lookup');
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'lookup');
   });
 });
 
 test('on a short viewport the sticky step panel keeps Next reachable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 600 });
-  await page.goto('/en/lessons/strategy/#step-injection');
+  await page.goto('/en/lessons/ioc-container/#step-injection');
   await page.evaluate(() => window.scrollTo(0, 400));
   const panel = await page.locator('.step-panel').boundingBox();
   expect(panel!.y + panel!.height).toBeLessThanOrEqual(600);
   const next = await page.locator('.step-panel [data-action="next"]').boundingBox();
   expect(next!.y + next!.height).toBeLessThanOrEqual(600);
   await page.click('.step-panel [data-action="next"]');
-  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'request');
+  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step', 'container');
 });
 
 test.describe('with motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  // request sends 3 packets, but the reply replaces the request on the controller→service link: 2 remain.
-  for (const [presses, step, packets] of [[5, 'request', 2], [6, 'extend', 0]] as const) {
+  // request sends 4 packets on 4 different links: all 4 remain; plain-test has none.
+  for (const [presses, step, packets] of [[4, 'request', 4], [5, 'plain-test', 0]] as const) {
     test(`rapid ArrowRight ×${presses} during packets settles on ${step} with ${packets} packet(s)`, async ({ page }) => {
-      await page.goto('/en/lessons/strategy/');
+      await page.goto('/en/lessons/ioc-container/');
       const lesson = page.locator('[data-lesson]');
       await lesson.focus();
       await expect(page.locator('.iso-packets > *')).toHaveCount(1); // step 1's packet is in flight
       for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowRight', { delay: 40 });
       await expect(lesson).toHaveAttribute('data-step', step);
-      // 3 packets × 600 ms play in sequence; wait past that, then the count must be exact.
-      await page.waitForTimeout(2500);
+      // 4 packets × 600 ms play in sequence; wait past that, then the count must be exact.
+      await page.waitForTimeout(3200);
       await expect(page.locator('.iso-packets > *')).toHaveCount(packets);
     });
   }
@@ -143,7 +143,7 @@ test.describe('with motion enabled', () => {
 
 test('the theme button cycles paper → blueprint → dark → paper and remembers it', async ({ page }) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('s2l:theme', '"paper"'); sessionStorage.setItem('seeded', '1'); } });
-  await page.goto('/es/lessons/strategy/');
+  await page.goto('/es/lessons/ioc-container/');
   const html = page.locator('html');
   const btn = page.locator('[data-action="toggle-theme"]');
   await expect(html).toHaveAttribute('data-theme', 'paper');
@@ -183,7 +183,7 @@ for (const width of [1440, 375])
 
 test('the sticky step panel never covers the quiz, which sits in its own card', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/es/lessons/strategy/');
+  await page.goto('/es/lessons/ioc-container/');
   const quiz = page.locator('.quiz-section');
   for (const target of ['.quiz-section__title', '.quiz-q:nth-of-type(2)', '.quiz__actions']) {
     await page.locator(target).first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -204,50 +204,50 @@ test('the sticky step panel never covers the quiz, which sits in its own card', 
 
 test('the course tree is a card whose course and categories fold, remembering what was folded', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/es/lessons/strategy/');
+  await page.goto('/es/lessons/ioc-container/');
   const tree = page.locator('#course-tree .tree-card--course');
   const card = await tree.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
   expect(card).toBeGreaterThan(0);
 
-  const creational = tree.locator('details[data-tree-key="creational"]');
-  const builder = tree.locator('a[data-lesson-link="builder"]');
-  await expect(builder).toBeVisible();
-  await creational.locator('summary').click();                      // fold one category
-  await expect(builder).toBeHidden();
-  await expect(tree.locator('a[data-lesson-link="strategy"]')).toBeVisible();
+  const dataSection = tree.locator('details[data-tree-key="data"]');
+  const other = tree.locator('a[data-lesson-link="jdbc-template"]');
+  await expect(other).toBeVisible();
+  await dataSection.locator('summary').click();                      // fold one category
+  await expect(other).toBeHidden();
+  await expect(tree.locator('a[data-lesson-link="ioc-container"]')).toBeVisible();
 
-  await tree.locator('details[data-tree-key="behavioral"] > summary').click();   // fold the current lesson's category
+  await tree.locator('details[data-tree-key="core"] > summary').click();   // fold the current lesson's category
   await page.reload();
-  await expect(builder).toBeHidden();                                           // remembered
-  await expect(tree.locator('a[data-lesson-link="strategy"]')).toBeVisible();   // but the current one opens again
+  await expect(other).toBeHidden();                                           // remembered
+  await expect(tree.locator('a[data-lesson-link="ioc-container"]')).toBeVisible();   // but the current one opens again
 
   await tree.locator('details[data-tree-key="root"] > summary').click();        // fold the whole course
-  await expect(tree.locator('a[data-lesson-link="strategy"]')).toBeHidden();
+  await expect(tree.locator('a[data-lesson-link="ioc-container"]')).toBeHidden();
   await tree.locator('details[data-tree-key="root"] > summary').click();
-  await expect(tree.locator('a[data-lesson-link="strategy"]')).toBeVisible();
+  await expect(tree.locator('a[data-lesson-link="ioc-container"]')).toBeVisible();
 });
 
 test('a cheatsheets card mirrors the course tree in its own colour and folds on its own', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/es/lessons/strategy/');
+  await page.goto('/es/lessons/ioc-container/');
   const course = page.locator('#course-tree .tree-card--course');
   const sheets = page.locator('#course-tree .tree-card--sheets');
   await expect(sheets.locator('.course-tree__title')).toHaveText('Chuletas');
   const colour = (l: typeof course) => l.evaluate((el) => getComputedStyle(el).borderTopColor);
   expect(await colour(sheets)).not.toBe(await colour(course));
-  const link = sheets.locator('a[href="/es/lessons/builder/cheatsheet/"]');
+  const link = sheets.locator('a[href="/es/lessons/jdbc-template/cheatsheet/"]');
   await link.scrollIntoViewIfNeeded();
   await expect(link).toBeVisible();
-  await sheets.locator('details[data-tree-key="sheets:creational"] > summary').click();
+  await sheets.locator('details[data-tree-key="sheets:data"] > summary').click();
   await expect(link).toBeHidden();
-  await expect(course.locator('a[data-lesson-link="builder"]')).toBeVisible(); // folding one card leaves the other alone
-  await sheets.locator('details[data-tree-key="sheets:creational"] > summary').click();
+  await expect(course.locator('a[data-lesson-link="jdbc-template"]')).toBeVisible(); // folding one card leaves the other alone
+  await sheets.locator('details[data-tree-key="sheets:data"] > summary').click();
   await link.click();
-  await expect(page).toHaveURL(/\/es\/patterns\/builder\/cheatsheet\/$/);
+  await expect(page).toHaveURL(/\/es\/lessons\/jdbc-template\/cheatsheet\/$/);
 });
 
 test('the camera frames each step without changing the canvas height', async ({ page }) => {
-  await page.goto('/es/lessons/bridge/');
+  await page.goto('/es/lessons/component-scan/');
   const svg = page.locator('.iso-scene');
   const read = async () => svg.evaluate((el) => ({
     vb: el.getAttribute('viewBox')!.split(' ').map(Number),
@@ -265,7 +265,7 @@ test('the camera frames each step without changing the canvas height', async ({ 
 for (const width of [320, 768, 1024, 1280, 1920])
   test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/es/', '/en/', '/es/lessons/bridge/', '/es/lessons/interpreter/', '/en/lessons/chain-of-responsibility/', '/es/lessons/bridge/cheatsheet/']) {
+    for (const path of ['/es/', '/en/', '/es/lessons/component-scan/', '/es/lessons/aop-concepts/', '/en/lessons/bean-lifecycle/', '/es/lessons/component-scan/cheatsheet/', '/es/exam/']) {
       await page.goto(path);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, path).toBeLessThanOrEqual(0);

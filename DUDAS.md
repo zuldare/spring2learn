@@ -11,7 +11,7 @@ Preguntas que me han surgido trabajando en modo noche. Para cada una he tomado u
 
 ## Sobre el proyecto
 
-- **Q5. Git y GitHub (resuelta a medias).** Me pediste a mitad de la noche crear el repo: está en `github.com/zuldare/spring2learn`, rama `main`, y voy subiendo commits por bloques de lecciones. Lo he creado **privado** porque hacerlo público es difícil de deshacer; cuando quieras: `gh repo edit zuldare/spring2learn --visibility public --accept-visibility-change-consequences`.
+- **Q5. Git y GitHub (resuelta).** Repo `github.com/zuldare/spring2learn`, rama `main`, commits por bloques de lecciones. Lo hiciste **público** durante la noche.
 - **Q5b. Permiso de Vercel (pendiente de ti).** No puedo hacerlo sin tu sesión del navegador (el CLI de Vercel no está instalado y conceder acceso a la app de GitHub exige iniciar sesión). Pasos, igual que en patterns2learn:
   1. En vercel.com → *Add New… → Project* → *Import Git Repository*. Si `spring2learn` no aparece, pulsa *Adjust GitHub App Permissions* y añade el repo (o *All repositories*).
   2. *Root Directory*: `web`. Framework: Astro (lo detecta `web/vercel.json`).

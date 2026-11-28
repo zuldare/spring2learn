@@ -120,7 +120,7 @@ const related = recap.related.map((slug) => ({ slug, title: titles.get(slug) ?? 
   .sheet ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
   .sheet__cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   .sheet__cols--even { grid-template-columns: 1fr 1fr; }
-  .sheet__svg { border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 8px; }
+  .sheet__svg { border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 8px; overflow: hidden; }
   .sheet__svg svg { display: block; width: 100%; height: auto; max-height: 280px; }
   .sheet__uml-figure { margin: 0; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 12px; overflow-x: auto; }
   .sheet__uml-src { margin: 0; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
@@ -131,6 +131,7 @@ const related = recap.related.map((slug) => ({ slug, title: titles.get(slug) ?? 
   .sheet__tags li { border: 1.5px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--surface); }
   .sheet__pros li::marker { content: '✓ '; color: var(--accent-ink); font-weight: 700; }
   .sheet__tags a { color: inherit; }
+  .sheet li code { overflow-wrap: anywhere; }
   .sheet__cons li::marker { content: '⚠ '; color: var(--danger); font-weight: 700; }
   @media (max-width: 699.98px) {
     .sheet__cols, .sheet__cols--even { grid-template-columns: 1fr; }

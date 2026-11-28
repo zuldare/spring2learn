@@ -21,6 +21,7 @@ Registro de las decisiones tomadas en modo noche (2026-11-28), sin poder consult
 | D13 | El **umbral de aprobado** del simulacro es **orientativo, 75 %** | El 300/500 oficial | El examen real puntúa en una escala 100–500 que no es un porcentaje directo (ver duda Q3) |
 | D14 | `structure.mmd` puede ser **cualquier diagrama UML de Mermaid** (clases, secuencia, flujo o estados), no solo de clases | Solo diagramas de clases | El ciclo de vida de un bean es una secuencia; la cadena de filtros, un flujo. Cada tema usa el diagrama que mejor lo explica |
 | D15 | La portada sustituye «Empieza aquí» por un **plan de estudio**: las seis secciones en orden, con nº de lecciones y minutos, y un botón al simulacro | La lista de 8 patrones recomendados | En una certificación el orden es el de la guía |
+| D17 | Las **chuletas** pueden ocupar **hasta dos A4** al imprimir (en patterns2learn, una) | Recortar contenido para que quepa en una | Para un examen, la chuleta lleva piezas, «recuerda» y trampas además del diagrama y el código; el test e2e lo vigila |
 | D16 | URLs **`/{lang}/lessons/{slug}/`** y `/{lang}/lessons/{slug}/cheatsheet/` | `/patterns/…` | El contenido ya no son patrones |
 
 ## Técnicas
@@ -37,5 +38,5 @@ Registro de las decisiones tomadas en modo noche (2026-11-28), sin poder consult
 | T8 | Playwright usa el **puerto 4331** (no 4321) | 4321 | En tu máquina el 4321 lo ocupa otro servidor (patterns2learn); con `reuseExistingServer` los e2e habrían probado la web equivocada |
 | T9 | **Sin despliegue**: se conserva `web/vercel.json` y `@vercel/analytics` (inofensivo en local), pero no se ha creado proyecto en Vercel ni se ha tocado nada remoto | Quitar todo lo de Vercel | Lo pediste así; mañana se despliega igual que patterns2learn |
 | T10 | `SITE_URL` provisional `https://spring2learn.vercel.app` y `REPO_URL` `https://github.com/zuldare/spring2learn` | — | Supuestos; ver duda Q4 |
-| T11 | **Git**: repo `zuldare/spring2learn` creado a petición tuya durante la noche, **privado**, rama `main`, commits por bloques de lecciones (trunk-based, como patterns2learn) | Público desde el principio | Cambiar a público es fácil; deshacer una publicación, no (ver DUDAS Q5) |
+| T11 | **Git**: repo `zuldare/spring2learn` creado a petición tuya durante la noche (privado al crearlo; lo hiciste público tú), rama `main`, commits por bloques de lecciones (trunk-based, como patterns2learn) | Público desde el principio | Cambiar a público es fácil; deshacer una publicación, no (ver DUDAS Q5) |
 | T12 | Se mantienen las guardas de calidad de patterns2learn: validador de lecciones en el build, test e2e de solapes en todos los pasos de todos los diagramas, contraste AA, chuletas que imprimen | Relajarlas para ir más rápido | Son lo que permite fiarse del ritmo |

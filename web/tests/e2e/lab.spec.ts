@@ -10,14 +10,14 @@ for (const theme of ['paper', 'blueprint', 'dark'] as const) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.locator('[data-gallery="icons"] .iso-entity')).toHaveCount(20);
     await expect(page.locator('[data-gallery="figures"] .figure-socket').first()).toBeVisible();
-    await expect(page.locator('.stage .iso-entity[data-id="iface"] .fig-slot')).toHaveCount(4);
+    await expect(page.locator('.stage .iso-entity[data-id="notifier"] .fig-slot')).toHaveCount(3);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     expect(errors).toEqual([]);
   });
 }
 test('step buttons toggle the scene', async ({ page }) => {
   await page.goto('/lab/figuras/');
-  await page.getByRole('button', { name: /spring-does-it/ }).click();
-  await expect(page.locator('.stage .iso-entity[data-id="encoder"]')).not.toHaveClass(/is-hidden/);
+  await page.getByRole('button', { name: /cycle/ }).click();
+  await expect(page.locator('.stage .iso-entity[data-id="coach"]')).not.toHaveClass(/is-hidden/);
   await expect(page.locator('.stage .iso-entity[data-id="service"]')).toHaveClass(/is-hidden/);
 });

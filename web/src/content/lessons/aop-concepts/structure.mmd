@@ -1,0 +1,28 @@
+classDiagram
+  direction LR
+  class BookingController {
+    <<client>>
+  }
+  class BookingServiceProxy {
+    <<proxy CGLIB>>
+    +book(athlete, wod)
+  }
+  class BookingService {
+    <<target>>
+    +book(athlete, wod)
+    +bookBoth(athlete, a, b)
+  }
+  class AuditAspect {
+    <<@Aspect @Component>>
+    +audit(JoinPoint) @Before
+  }
+  class BoxPointcuts {
+    <<pointcuts>>
+    +serviceLayer() execution(public * ..service.*Service.*(..))
+    +tracked() @annotation(Tracked)
+  }
+  BookingController --> BookingServiceProxy : calls
+  BookingServiceProxy --|> BookingService : subclass
+  BookingServiceProxy ..> AuditAspect : runs advice
+  BookingServiceProxy --> BookingService : delegates
+  AuditAspect ..> BoxPointcuts : uses
