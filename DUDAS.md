@@ -11,7 +11,13 @@ Preguntas que me han surgido trabajando en modo noche. Para cada una he tomado u
 
 ## Sobre el proyecto
 
-- **Q5. Git.** No he inicializado repositorio ni hecho commits porque no me lo pediste. ¿Lo creo en GitHub como `zuldare/spring2learn`, con la misma política *trunk-based* que patterns2learn? *(Decisión provisional: sin git.)*
+- **Q5. Git y GitHub (resuelta a medias).** Me pediste a mitad de la noche crear el repo: está en `github.com/zuldare/spring2learn`, rama `main`, y voy subiendo commits por bloques de lecciones. Lo he creado **privado** porque hacerlo público es difícil de deshacer; cuando quieras: `gh repo edit zuldare/spring2learn --visibility public --accept-visibility-change-consequences`.
+- **Q5b. Permiso de Vercel (pendiente de ti).** No puedo hacerlo sin tu sesión del navegador (el CLI de Vercel no está instalado y conceder acceso a la app de GitHub exige iniciar sesión). Pasos, igual que en patterns2learn:
+  1. En vercel.com → *Add New… → Project* → *Import Git Repository*. Si `spring2learn` no aparece, pulsa *Adjust GitHub App Permissions* y añade el repo (o *All repositories*).
+  2. *Root Directory*: `web`. Framework: Astro (lo detecta `web/vercel.json`).
+  3. Activa **Include files outside of the Root Directory in the Build Step** (las lecciones leen el código de `../examples`).
+  4. Node 26 lo fija `engines.node`. No hacen falta variables de entorno.
+  O desde la terminal: `npm i -g vercel`, luego `! vercel login` y `vercel link` dentro de `web/`, y te ayudo con el resto.
 - **Q6. URL y nombre.** He usado `spring2learn.vercel.app` y `github.com/zuldare/spring2learn` como URLs provisionales (canonical, sitemap, enlaces «Ejecútalo»). ¿Son esas? *(Decisión provisional: sí.)*
 - **Q7. Imagen Open Graph.** `web/public/og.png` es todavía la de patterns2learn. El script `pnpm og` la regenera a partir de una escena, pero hay que elegir cuál. *(Decisión provisional: pendiente, no bloquea en local.)*
 - **Q8. Donaciones y autor.** He dejado el mismo enlace de PayPal, LinkedIn y GitHub que en patterns2learn. *(Decisión provisional: los mismos.)*
