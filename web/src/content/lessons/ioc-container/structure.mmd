@@ -1,0 +1,36 @@
+classDiagram
+  direction LR
+  class ApplicationContext {
+    <<interface>>
+    +getBean(Class) T
+    +getBean(String, Class) T
+    +close()
+  }
+  class BeanFactory {
+    <<interface>>
+  }
+  class BoxConfig {
+    <<@Configuration>>
+    +spotRepository() SpotRepository
+    +notifier() Notifier
+    +bookingService(SpotRepository, Notifier) BookingService
+  }
+  class BookingService {
+    <<bean>>
+    -spots: SpotRepository
+    -notifier: Notifier
+    +book(athlete, wod) Booking
+  }
+  class SpotRepository {
+    <<interface>>
+  }
+  class Notifier {
+    <<interface>>
+  }
+  BeanFactory <|-- ApplicationContext
+  ApplicationContext ..> BoxConfig : reads
+  ApplicationContext ..> BookingService : creates and injects
+  BookingService --> SpotRepository
+  BookingService --> Notifier
+  SpotRepository <|.. InMemorySpotRepository
+  Notifier <|.. EmailNotifier

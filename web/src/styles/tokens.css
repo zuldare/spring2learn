@@ -1,0 +1,103 @@
+:root {
+  --radius: 10px;
+  --font: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="paper"] {
+  --bg: #f3efe6;
+  --surface: #faf7f0;
+  --ink: #1c1f1a;
+  --muted: #5f6359;
+  --line: #d9d3c4;
+  --grid: #e6e0d2;
+  --accent: #6db33f;
+  --accent-strong: #4a8a26;
+  --accent-ink: #2f5d17;
+  --accent-soft: #e3f0d5;
+  --warn: #b4651d;
+  --danger: #b23a2e;
+  --pop-shadow: 2px 3px 0 var(--ink);
+  /* Depth in drawings (ground shadows, socket holes): always darker than --bg. */
+  --recess: #1c1f1a;
+  --on-accent: var(--ink);
+  /* Code (Shiki css-variables theme): every colour derives from the palette, AA on --surface and --code-hl. */
+  --code-hl: var(--accent-soft);
+  --shiki-foreground: var(--ink);
+  --shiki-background: var(--surface);
+  --shiki-token-keyword: var(--accent-ink);
+  --shiki-token-string: color-mix(in srgb, var(--warn) 70%, var(--ink));
+  --shiki-token-string-expression: color-mix(in srgb, var(--warn) 70%, var(--ink));
+  --shiki-token-constant: var(--danger);
+  --shiki-token-function: color-mix(in srgb, var(--accent-ink) 50%, var(--ink));
+  --shiki-token-parameter: var(--ink);
+  --shiki-token-comment: var(--muted);
+  --shiki-token-punctuation: var(--muted);
+  --shiki-token-link: var(--accent-ink);
+}
+
+:root[data-theme="blueprint"] {
+  --bg: #0e2f57;
+  --surface: #123a69;
+  --ink: #eaf2ff;
+  --muted: #a9c3e6;
+  --line: #3a6194;
+  --grid: #1d4a80;
+  --accent: #8fdc5a;
+  --accent-strong: #8fdc5a;
+  --accent-ink: #c9f2a8;
+  --accent-soft: #1f4d3a;
+  --warn: #ffc27a;
+  --danger: #ff9a8f;
+  --pop-shadow: 2px 3px 0 #061a33;
+  --recess: #061a33;
+  --on-accent: var(--bg);
+  --code-hl: var(--accent-soft);
+  --shiki-foreground: var(--ink);
+  --shiki-background: var(--surface);
+  --shiki-token-keyword: var(--accent);
+  --shiki-token-string: var(--warn);
+  --shiki-token-string-expression: var(--warn);
+  --shiki-token-constant: var(--danger);
+  --shiki-token-function: var(--accent-ink);
+  --shiki-token-parameter: var(--ink);
+  --shiki-token-comment: var(--muted);
+  --shiki-token-punctuation: var(--muted);
+  --shiki-token-link: var(--accent-ink);
+}
+
+/* Dark: a neutral charcoal IDE-style palette (inspired by classic dark editor themes), Spring green accent. */
+:root[data-theme="dark"] {
+  --bg: #2b2b2b;
+  --surface: #313335;
+  --ink: #c9cdd2;
+  --muted: #a0a4a8;
+  --line: #4e5254;
+  --grid: #353739;
+  --accent: #6db33f;
+  --accent-strong: #7cc24d;
+  --accent-ink: #b5e08f;
+  --accent-soft: #2e3d26;
+  --warn: #e0a05a;
+  --danger: #ff8a85;
+  --pop-shadow: 2px 3px 0 #1b1b1b;
+  --recess: #1b1b1b;
+  --on-accent: var(--bg);
+  /* Syntax palette for code; every colour AA on --surface and --code-hl. */
+  --syntax-keyword: #e0975c;
+  --syntax-string: #9cbb7e;
+  --syntax-number: #8fb8da;
+  --syntax-function: #ffc66d;
+  --syntax-plain: #b8c4d0;
+  --code-hl: #2a3a2f;
+  --shiki-foreground: var(--syntax-plain);
+  --shiki-background: var(--surface);
+  --shiki-token-keyword: var(--syntax-keyword);
+  --shiki-token-string: var(--syntax-string);
+  --shiki-token-string-expression: var(--syntax-string);
+  --shiki-token-constant: var(--syntax-number);
+  --shiki-token-function: var(--syntax-function);
+  --shiki-token-parameter: var(--syntax-plain);
+  --shiki-token-comment: var(--muted);
+  --shiki-token-punctuation: var(--muted);
+  --shiki-token-link: var(--accent-ink);
+}

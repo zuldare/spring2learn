@@ -1,0 +1,138 @@
+---
+import type { GetStaticPaths } from 'astro';
+import '../../../../styles/code.css';
+import '../../../../styles/lesson.css';
+import CourseTree from '../../../../components/CourseTree.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import RunItLink from '../../../../components/RunItLink.astro';
+import printCss from '../../../../styles/print.css?url';
+import { highlightJava } from '../../../../lib/highlight';
+import { inline } from '../../../../lib/inline';
+import { renderScene } from '../../../../engine/render';
+import { listLessons, resolveSteps } from '../../../../lib/lessons';
+import { structureOf } from '../../../../lib/structure';
+import type { Lesson } from '../../../../engine/types';
+import { locales, t, type Locale } from '../../../../i18n';
+
+export const getStaticPaths = (async () => {
+  const lessons = await listLessons();
+  return locales.flatMap((lang) =>
+    lessons.map((lesson) => ({ params: { lang, slug: lesson.slug }, props: { lesson, lessons } })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props { lesson: Lesson; lessons: Lesson[] }
+
+const lang = Astro.params.lang as Locale;
+const { lesson, lessons } = Astro.props;
+const text = lesson.texts[lang];
+const { recap } = text;
+const steps = resolveSteps(lesson, lang);
+const last = steps.find((s) => s.id === 'recap') ?? steps[steps.length - 1]!;
+// Static mini diagram with the recap step baked in, so it needs no JS.
+const svg = renderScene(lesson.scene, { step: last, label: text.title });
+const codeHtml = last.snippet ? await highlightJava(last.snippet.code, last.code?.highlight ?? []) : undefined;
+const codeFile = last.snippet?.file.split('/').pop();
+const uml = structureOf(lesson.slug);
+const titles = new Map(lessons.map((l) => [l.slug, l.texts[lang].title]));
+const related = recap.related.map((slug) => ({ slug, title: titles.get(slug) ?? slug }));
+---
+<BaseLayout lang={lang} title={`${t(lang, 'cheatsheet')}: ${text.title} — spring2learn`} description={recap.intent} path={`/lessons/${lesson.slug}/cheatsheet/`} hasTree>
+  <link slot="head" rel="stylesheet" href={printCss} media="print" />
+  <div class="lesson-shell sheet-shell">
+  <CourseTree lang={lang} lessons={lessons} current={lesson.slug} section="sheets" />
+  <article class="sheet">
+    <header class="sheet__head">
+      <div>
+        <p class="sheet__kicker">{t(lang, 'cheatsheet')}</p>
+        <h1 class="sheet__title">{text.title}</h1>
+      </div>
+      <div class="sheet__actions" data-js-only>
+        <button class="btn" type="button" data-action="print">{t(lang, 'print')}</button>
+      </div>
+    </header>
+    <section class="sheet__intent">
+      <h2>{t(lang, 'intent')}</h2>
+      <p>{recap.intent}</p>
+    </section>
+    {uml && (
+      <section class="sheet__uml" aria-labelledby="uml-title">
+        <h2 id="uml-title">{t(lang, 'structure')}</h2>
+        {/* Mermaid source; scripts/uml.ts swaps it for the rendered SVG. Without JS the source stays readable. */}
+        <figure class="sheet__uml-figure" role="img" aria-label={t(lang, 'structureAlt')}>
+          <pre class="sheet__uml-src" data-uml>{uml}</pre>
+        </figure>
+      </section>
+    )}
+    <div class="sheet__cols">
+      <section class="sheet__diagram">
+        <div class="sheet__svg" set:html={svg} />
+      </section>
+      <section class="sheet__parts">
+        <h2>{t(lang, 'pieces')}</h2>
+        <ul class="sheet__pieces">{recap.pieces.map((p) => <li set:html={inline(p)} />)}</ul>
+      </section>
+    </div>
+    {codeHtml && (
+      <section class="sheet__code code-snippet">
+        <p class="code-snippet__file">{codeFile}</p>
+        <Fragment set:html={codeHtml} />
+      </section>
+    )}
+    <div class="sheet__cols sheet__cols--even">
+      <section>
+        <h2>{t(lang, 'remember')}</h2>
+        <ul class="sheet__pros">{recap.remember.map((p) => <li set:html={inline(p)} />)}</ul>
+      </section>
+      <section>
+        <h2>{t(lang, 'traps')}</h2>
+        <ul class="sheet__cons">{recap.traps.map((p) => <li set:html={inline(p)} />)}</ul>
+      </section>
+    </div>
+    {related.length > 0 && (
+      <section class="sheet__related">
+        <h2>{t(lang, 'related')}</h2>
+        <ul class="sheet__tags">{related.map((r) => <li><a href={`/${lang}/lessons/${r.slug}/cheatsheet/`}>{r.title}</a></li>)}</ul>
+      </section>
+    )}
+    <p class="sheet__back"><a href={`/${lang}/lessons/${lesson.slug}/`}>← {text.title}</a> · <RunItLink lang={lang} lesson={lesson} /></p>
+  </article>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../../../scripts/uml';
+  import '../../../../scripts/tree-drawer';
+  import '../../../../scripts/tree-folds';
+  import '../../../../scripts/tree-progress';
+  document.querySelector<HTMLButtonElement>('[data-action="print"]')?.addEventListener('click', () => window.print());
+</script>
+
+<style is:global>
+  .sheet { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 18px; }
+  /* Inside the shell (tree column on the left), the shell already pads the page. */
+  .sheet-shell .sheet { width: 100%; padding: 0 0 48px; }
+  .sheet__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .sheet__kicker { margin: 0; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .sheet__title { font-size: 1.8rem; }
+  .sheet h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .sheet p { margin: 0; }
+  .sheet ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
+  .sheet__cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sheet__cols--even { grid-template-columns: 1fr 1fr; }
+  .sheet__svg { border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 8px; }
+  .sheet__svg svg { display: block; width: 100%; height: auto; max-height: 280px; }
+  .sheet__uml-figure { margin: 0; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 12px; overflow-x: auto; }
+  .sheet__uml-src { margin: 0; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+  .sheet__uml-src[data-rendered] { white-space: normal; }
+  .sheet__uml-figure svg { display: block; margin: 0 auto; max-width: 100%; height: auto; max-height: 520px; }
+  .sheet__code { border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .sheet__tags { list-style: none; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+  .sheet__tags li { border: 1.5px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--surface); }
+  .sheet__pros li::marker { content: '✓ '; color: var(--accent-ink); font-weight: 700; }
+  .sheet__tags a { color: inherit; }
+  .sheet__cons li::marker { content: '⚠ '; color: var(--danger); font-weight: 700; }
+  @media (max-width: 699.98px) {
+    .sheet__cols, .sheet__cols--even { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,29 @@
+classDiagram
+  direction LR
+  class BoxConfig {
+    <<@Configuration>>
+  }
+  class PricingConfig {
+    <<@Configuration>>
+    +priceList() PriceList
+    +membershipService() MembershipService
+    +dropInService() DropInService
+  }
+  class PricingConfig_SpringCGLIB {
+    <<generated proxy>>
+    +priceList() returns the cached bean
+  }
+  class ClockConfig {
+    <<@Configuration>>
+    +systemClock() Clock as boxClock, clock
+  }
+  class LitePricingConfig {
+    <<proxyBeanMethods = false>>
+    +dropInService(PriceList) DropInService
+  }
+  BoxConfig ..> PricingConfig : @Import
+  BoxConfig ..> ClockConfig : @Import
+  PricingConfig <|-- PricingConfig_SpringCGLIB : CGLIB subclass
+  PricingConfig_SpringCGLIB ..> PriceList : one instance
+  MembershipService --> PriceList
+  DropInService --> PriceList

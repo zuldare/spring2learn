@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as ApplicationContext
+  participant S as CoachBoard «singleton»
+  participant H as HeatService «singleton»
+  participant T as WodTimer «prototype»
+  Note over C,S: startup: singletons are created once
+  C->>T: new WodTimer #1
+  C->>S: new CoachBoard(timer #1)
+  C->>H: new HeatService(ObjectProvider)
+  Note over S,T: every call returns timer #1 (frozen)
+  S->>S: timerForNextAthlete() → #1
+  H->>C: timers.getObject()
+  C->>T: new WodTimer #2
+  H->>C: timers.getObject()
+  C->>T: new WodTimer #3
+  Note over C,T: close(): @PreDestroy only for singletons

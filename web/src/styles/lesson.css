@@ -1,0 +1,390 @@
+/* Lesson layout (spec §5.1): 1 column < 960px, 2 columns 960–1199px (tree in a
+   drawer), 3 columns ≥ 1200px (slimmer tree and text up to 1440px so the diagram
+   keeps room). Mobile order = DOM order: diagram, step bar, text, code. Below 600px
+   the diagram keeps a minimum width and pans; each step is framed by the player. */
+
+.lesson-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+.lesson:focus-visible { outline-offset: 6px; }
+/* The steps (diagram, bar, text, code) live in their own box, so the sticky text panel
+   stops sticking where the steps end and never slides over the quiz below. */
+.lesson__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.lesson__title { font-size: 1.5rem; font-weight: 700; }
+.lesson__lede { display: grid; gap: 8px; margin: 10px 0 0; }
+.lesson__lede dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lesson__lede dd { margin: 2px 0 0; }
+/* The intent is the pattern's one-line promise: it reads first and stands out; the application (the
+   lesson's story) follows in the muted body tone. */
+.lesson__intent dd {
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  font-weight: 500;
+  color: var(--ink);
+}
+.lesson__application dd { color: var(--muted); }
+
+/* ---------- Canvas ---------- */
+
+.iso-canvas {
+  margin: 0;
+  padding: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+:root[data-theme="blueprint"] .iso-canvas {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: -1px -1px;
+}
+.iso-canvas .iso-scene { max-height: min(62vh, 560px); }
+/* Desktop: the diagram is the star, so it gets most of the viewport height. */
+@media (min-width: 960px) {
+  .iso-canvas .iso-scene { max-height: min(72vh, 760px); }
+}
+/* Landscape phones: 62vh of a short screen is a strip; let the diagram take most of the height. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .iso-canvas .iso-scene { max-height: 82vh; }
+}
+/* Phones: below ~540px a whole scene shrinks to unreadable labels, so the diagram keeps a minimum
+   width and the stage pans sideways (the player centres it on each step). */
+@media (max-width: 599.98px) {
+  .iso-canvas { padding: 8px; }
+  .iso-canvas__stage { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .iso-canvas .iso-scene { display: block; min-width: 540px; }
+}
+/* The initial (possibly resumed) snapshot snaps into place; fades start once
+   the lesson script marks the article as mounted. */
+[data-lesson]:not([data-animate]) :is(.iso-entity, .iso-link) { transition: none; }
+
+/* ---------- Step bar ---------- */
+
+.step-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step-bar button {
+  min-width: 36px;
+  height: 36px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.step-bar button:hover { border-color: var(--ink); }
+.step-bar button.is-done { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-strong); }
+.step-bar button[aria-current="step"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--ink);
+  box-shadow: var(--pop-shadow);
+}
+
+/* ---------- Step text ---------- */
+
+.step-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--pop-shadow);
+}
+html:not(.js) .step-text + .step-text { border-top: 1.5px dashed var(--line); padding-top: 16px; }
+.step-text__count {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.step-text__title { font-size: 1.05rem; margin-bottom: 0.5rem; }
+/* Long inline code (method chains, CGLIB names) may break anywhere rather than push the panel sideways. */
+.step-text code { overflow-wrap: anywhere; }
+.step-controls { display: flex; justify-content: space-between; gap: 12px; }
+
+/* ---------- Code ---------- */
+
+.code-panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.code-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.code-panel[data-open="true"] .code-panel__head { border-bottom: 1.5px solid var(--line); }
+.code-panel__title { font-size: 0.9rem; font-weight: 700; }
+.code-panel[data-open="false"] .code-snippets { display: none; }
+/* Below 960px the panel starts collapsed with JS: keep it so until the lesson
+   script mounts it (sets data-open + data-mounted), avoiding a first-paint jump.
+   The toggle keeps its space but stays invisible until its label is right. */
+@media (max-width: 959.98px) {
+  html.js .code-panel:not([data-mounted]) .code-snippets { display: none; }
+  html.js .code-panel:not([data-mounted]) .code-panel__head { border-bottom: 0; }
+  html.js .code-panel:not([data-mounted]) [data-action="toggle-code"] { visibility: hidden; }
+}
+
+.code-snippet__empty { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 0.85rem; }
+html:not(.js) .code-snippet:has(.code-snippet__empty) { display: none; }
+html:not(.js) .code-snippet + .code-snippet { border-top: 1.5px dashed var(--line); }
+
+/* Snippet styles live in code.css. */
+
+/* ---------- Course tree ---------- */
+
+/* The tree column holds two cards of the same shape: "Curso" (theory) and "Chuletas" (cheatsheets),
+   the latter tinted with the theme's amber so the two never get mixed up. Each card and each
+   category fold with <details>. */
+.course-tree { position: relative; display: grid; gap: 16px; align-content: start; }
+.tree-card {
+  padding: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--pop-shadow);
+}
+.tree-card--sheets {
+  --sheet: var(--warn);
+  background: color-mix(in srgb, var(--sheet) 9%, var(--surface));
+  border-color: var(--sheet);
+  box-shadow: 2px 3px 0 var(--sheet);
+}
+.tree-card--sheets .course-tree__title { color: var(--ink); }
+.tree-card--sheets .course-tree__title::before { content: "▤ "; color: var(--sheet); }
+.tree-card--sheets .course-tree__item:hover { border-color: var(--sheet); }
+.tree-card--sheets .course-tree__meta { color: var(--sheet); }
+.course-tree summary { list-style: none; cursor: pointer; }
+.course-tree summary::-webkit-details-marker { display: none; }
+.course-tree summary::before {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.course-tree details[open] > summary::before { transform: rotate(45deg); }
+.course-tree summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-radius: 6px; }
+.course-tree__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.course-tree__root[open] > .course-tree__head { margin-bottom: 12px; }
+.course-tree__close { position: absolute; top: 10px; right: 10px; }
+.course-tree__title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.course-tree__group + .course-tree__group { margin-top: 12px; }
+.course-tree__cat { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; padding: 2px 0; }
+.course-tree__group[open] > .course-tree__cat { margin-bottom: 6px; }
+.course-tree__count { margin-left: auto; color: var(--muted); font-weight: 400; }
+.course-tree ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.course-tree__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.course-tree__item:hover { border-color: var(--line); }
+.course-tree__item[aria-current="page"] {
+  background: var(--bg);
+  border-color: var(--ink);
+  box-shadow: var(--pop-shadow);
+  font-weight: 500;
+}
+.course-tree__item--soon { color: var(--muted); }
+.course-tree__item--soon:hover { border-color: transparent; }
+.course-tree__meta { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+
+/* < 1200px: without JS the tree sits after the lesson; with JS it is a drawer. */
+@media (max-width: 1199.98px) {
+  .course-tree { order: 2; }
+  html.js .course-tree:not(.course-tree--static) {
+    align-content: start;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(320px, 85vw);
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1.5px solid var(--ink);
+    box-shadow: 4px 0 0 var(--ink);
+  }
+  html.js .course-tree:not(.course-tree--static):not([data-open="true"]) { display: none; }
+}
+
+/* ---------- ≥ 960px: canvas column + text column ---------- */
+
+@media (min-width: 960px) {
+  /* Width of the step-text column, shared by .lesson__main and .lesson-end so the quiz lines up with the diagram. */
+  .lesson { --text-col: minmax(280px, 340px); }
+  .lesson-shell { padding: 24px; }
+  .lesson { gap: 32px; }
+  .lesson__main {
+    grid-template-columns: minmax(0, 1fr) var(--text-col);
+    grid-template-areas:
+      "head text"
+      "canvas text"
+      "bar text"
+      "code text";
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+  .lesson__head { grid-area: head; }
+  .iso-canvas { grid-area: canvas; }
+  .step-nav { grid-area: bar; }
+  .code-panel { grid-area: code; }
+  /* Capped to the viewport so Back/Next stay reachable on long steps. */
+  .step-panel { grid-area: text; position: sticky; top: 16px; }
+  /* With JS one step shows at a time: cap it to the viewport so Back/Next stay
+     reachable on long steps (without JS all steps flow in the page instead). */
+  html.js .step-panel { max-height: calc(100vh - 32px); overflow-y: auto; }
+  html.js .step-panel .step-controls { position: sticky; bottom: -14px; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); }
+}
+
+/* ---------- ≥ 1200px: tree column ---------- */
+
+@media (min-width: 1200px) {
+  .lesson-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+  /* Both cards together may outgrow the screen: the sticky column scrolls on its own. */
+  .course-tree { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding: 0 6px 6px 0; }
+  /* Tree + text columns leave the diagram little room up to ~1440px: slim both there. */
+  .lesson-shell { grid-template-columns: 200px minmax(0, 1fr); }
+  .lesson { --text-col: minmax(260px, 300px); }
+  .site-header .tree-toggle,
+  .course-tree .course-tree__close { display: none; }
+}
+
+/* ---------- Course tree: completed mark ---------- */
+
+.course-tree__done { color: var(--accent-ink); display: inline-flex; align-items: center; margin-left: auto; padding-right: 4px; }
+.course-tree__done[hidden] { display: none; }
+.course-tree__item { align-items: center; }
+
+/* ---------- Lesson end: quiz + donate ---------- */
+
+/* minmax(0, 1fr): a long word in a quiz option wraps instead of widening the column past a 320px screen. */
+.lesson-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+/* ≥ 960px: same columns as .lesson__main, content in the first one, so the quiz is exactly as wide as the diagram and code. */
+@media (min-width: 960px) {
+  .lesson-end { grid-template-columns: minmax(0, 1fr) var(--text-col); column-gap: 20px; }
+  .lesson-end > * { grid-column: 1; }
+}
+.step-text__sheet { margin: 12px 0 0; }
+.lesson-end__run { margin: 0; }
+
+/* The quiz is its own card, like the step panel, and uses the same text size. */
+.quiz-section {
+  padding: 14px 16px;
+  font-size: 0.93rem;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--pop-shadow);
+}
+.quiz-section__title { font-size: 1.1rem; margin-bottom: 10px; }
+.quiz { display: grid; gap: 12px; }
+.quiz-q {
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.quiz-q__legend { padding: 0 6px; font-weight: 700; overflow-wrap: anywhere; }
+.quiz-option { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; cursor: pointer; overflow-wrap: anywhere; }
+.quiz-option input { margin-top: 0.3em; accent-color: var(--accent-strong); flex: none; }
+.quiz-status { margin: 6px 0 0; font-weight: 700; }
+.quiz-status:empty { display: none; }
+.quiz-explain { margin: 6px 0 0; padding: 8px 10px; background: var(--bg); border-radius: 8px; }
+.quiz-explain[hidden] { display: none; }
+.quiz-q.is-correct { border-color: var(--accent-strong); }
+.quiz-q.is-correct .quiz-status { color: var(--accent-ink); }
+.quiz-q.is-wrong { border-color: var(--danger); }
+.quiz-q.is-wrong .quiz-status { color: var(--danger); }
+.quiz__actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.quiz-result { margin: 0; font-weight: 700; }
+.quiz-section__sheet { margin: 12px 0 0; }
+
+.donate-card {
+  padding: 14px 16px;
+  font-size: 0.93rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--pop-shadow);
+}
+.donate-card__title { font-size: 1.05rem; margin-bottom: 6px; }
+.donate-card__text { margin: 0 0 12px; color: var(--muted); }
+
+/* ≥ 1440px: room again for the roomier tree and text columns. */
+@media (min-width: 1440px) {
+  .lesson-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .lesson { --text-col: minmax(280px, 340px); }
+}

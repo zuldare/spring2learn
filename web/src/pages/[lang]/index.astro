@@ -1,0 +1,68 @@
+---
+import '../../styles/lesson.css';
+import '../../styles/home.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseTree from '../../components/CourseTree.astro';
+import { listLessons } from '../../lib/lessons';
+import { catalogGroups } from '../../lib/catalog';
+import { locales, t, type Locale } from '../../i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const lessons = await listLessons();
+const groups = catalogGroups(lessons);
+// Study plan (spec §5.1): the six exam sections in order, each opening on its first lesson.
+const plan = groups.map(({ cat, items }) => {
+  const ready = items.filter((i) => i.lesson);
+  return {
+    cat,
+    first: ready[0]?.slug,
+    count: items.length,
+    minutes: ready.reduce((m, i) => m + (i.lesson?.texts[lang].minutes ?? 0), 0),
+    slugs: ready.map((i) => i.slug),
+  };
+});
+---
+<BaseLayout lang={lang} title={`spring2learn — ${t(lang, 'tagline')}`} description={t(lang, 'intro')} path="/">
+  <div class="home">
+    <section class="hero" aria-labelledby="home-title">
+      <h1 class="hero__title" id="home-title">spring<span class="hero__two">2</span>learn</h1>
+      <p class="hero__tagline">{t(lang, 'tagline')}</p>
+      <p class="hero__intro">{t(lang, 'intro')}</p>
+    </section>
+
+    <div class="home__cards">
+    <section class="start-here" aria-labelledby="start-here-title">
+      <h2 class="start-here__title" id="start-here-title">{t(lang, 'startHere')}</h2>
+      <p class="start-here__intro">{t(lang, 'startHereIntro')}</p>
+      <ol class="start-here__list" role="list">
+        {plan.map(({ cat, first, count, minutes, slugs }) => (
+          <li class:list={['start-here__item', { 'is-soon': !first }]}>
+            {first ? (
+              <a class="start-here__link" href={`/${lang}/lessons/${first}/`} data-section-link={slugs.join(' ')}>
+                <span class="start-here__name">{t(lang, cat)}</span>
+                <span class="start-here__meta">{count} {t(lang, 'lessons')} · {minutes} {t(lang, 'minutes')}</span>
+              </a>
+            ) : (
+              <span class="start-here__link">
+                <span class="start-here__name">{t(lang, cat)}</span>
+                <span class="start-here__meta">{t(lang, 'comingSoon')}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      <a class="btn btn--accent start-here__exam" href={`/${lang}/exam/`}>{t(lang, 'exam')} →</a>
+    </section>
+
+    <CourseTree lang={lang} lessons={lessons} static />
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  import '../../scripts/tree-progress';
+  import '../../scripts/tree-folds';
+</script>

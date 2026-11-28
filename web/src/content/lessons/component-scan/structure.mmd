@@ -1,0 +1,17 @@
+flowchart TB
+  scan["«@ComponentScan»<br/>basePackages + excludeFilters"]
+  subgraph found["Beans found by the scan"]
+    card["cardPayment<br/>«@Component @Primary»"]
+    cash["cashPayment<br/>«@Component»"]
+    bizum["bizum<br/>«@Component('bizum')»"]
+    repo["membershipRepository<br/>«@Repository»"]
+  end
+  legacy["LegacyPayment<br/>«excluded by filter»"]
+  scan --> found
+  scan -. "REGEX .*Legacy.*" .-> legacy
+  inj{"Inject PaymentMethod"}
+  inj -- "1 candidate" --> ok["that bean"]
+  inj -- "several, one @Primary" --> card
+  inj -- "@Qualifier('cashPayment')" --> cash
+  inj -- "parameter named bizum" --> bizum
+  inj -- "several, no tie-breaker" --> err["NoUniqueBeanDefinitionException"]

@@ -1,0 +1,18 @@
+# Dudas — spring2learn
+
+Preguntas que me han surgido trabajando en modo noche. Para cada una he tomado una decisión provisional (entre paréntesis) para no bloquearme; dime cuáles cambiamos.
+
+## Sobre el examen
+
+- **Q1. ¿Qué versión del examen vas a hacer?** He seguido la guía del *Spring Certified Professional* 2V0-72.22 (secciones: Core, Data Management, MVC, Testing, Security, Boot). Si Broadcom ha publicado una versión más nueva o vas a por otra certificación (p. ej. una de Spring Boot o la de *Spring Integration*), habría que revisar el catálogo. *(Decisión provisional: 2V0-72.22.)*
+- **Q2. Pesos por sección.** No tengo el reparto oficial de preguntas por sección a mano, así que el simulacro reparte las preguntas de forma proporcional al número de preguntas que hay en cada sección del curso. Si tienes la guía con los porcentajes, se ajusta en un minuto. *(Decisión provisional: proporcional.)*
+- **Q3. Formato del examen real.** He puesto en el simulacro 50 preguntas y 100 minutos, y un aprobado *orientativo* del 75 %. El examen real puntúa en una escala de 100 a 500 (se aprueba con 300) y no equivale a un porcentaje fijo. Confírmame número de preguntas y duración de tu convocatoria. *(Decisión provisional: 50 preguntas, 100 min, 75 %.)*
+- **Q4. Versiones de Spring.** Los ejemplos usan Spring Boot 4 / Spring Framework 7, pero el examen 2V0-72.22 se escribió para Spring 5–6 / Boot 2–3. Donde cambia algo que el examen pregunta (`@MockBean`, `WebSecurityConfigurerAdapter`, `RestTemplate`, nombres de starters…) lo aviso en la lección con un callout de examen. ¿Prefieres que los ejemplos bajen a Boot 3.x para que coincidan exactamente con el examen? *(Decisión provisional: Boot 4 + avisos.)*
+
+## Sobre el proyecto
+
+- **Q5. Git.** No he inicializado repositorio ni hecho commits porque no me lo pediste. ¿Lo creo en GitHub como `zuldare/spring2learn`, con la misma política *trunk-based* que patterns2learn? *(Decisión provisional: sin git.)*
+- **Q6. URL y nombre.** He usado `spring2learn.vercel.app` y `github.com/zuldare/spring2learn` como URLs provisionales (canonical, sitemap, enlaces «Ejecútalo»). ¿Son esas? *(Decisión provisional: sí.)*
+- **Q7. Imagen Open Graph.** `web/public/og.png` es todavía la de patterns2learn. El script `pnpm og` la regenera a partir de una escena, pero hay que elegir cuál. *(Decisión provisional: pendiente, no bloquea en local.)*
+- **Q8. Donaciones y autor.** He dejado el mismo enlace de PayPal, LinkedIn y GitHub que en patterns2learn. *(Decisión provisional: los mismos.)*
+- **Q9. Motor compartido.** El motor isométrico está copiado; los arreglos que hagas en uno no llegan al otro. ¿Te interesa extraerlo a un paquete común más adelante? *(Decisión provisional: copiado.)*

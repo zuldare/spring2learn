@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph sources["Property sources (first match wins)"]
+    direction TB
+    sys["JVM system properties<br/>-Dbox.name=…"]
+    envv["OS environment variables"]
+    file["@PropertySource<br/>box.properties"]
+    sys --> envv --> file
+  end
+  sources --> env["«Environment»<br/>getProperty · getRequiredProperty<br/>active profiles"]
+  env -- "${box.name} / ${box.capacity:10}" --> settings["BoxSettings<br/>«@Value»"]
+  roster["coachRoster «bean»"] -- "#{coachRoster.size() * 6}" --> settings
+  pspc["PropertySourcesPlaceholderConfigurer<br/>«static @Bean»"] -. "strict ${…}" .-> settings
+  env -- "profile prod" --> smtp["SmtpMailer «@Profile prod»"]
+  env -- "no profile → default" --> console["ConsoleMailer «@Profile dev, default»"]

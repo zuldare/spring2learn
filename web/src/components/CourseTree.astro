@@ -1,0 +1,80 @@
+---
+import DoneMark from './DoneMark.astro';
+import type { Lesson } from '../engine/types';
+import { catalogGroups } from '../lib/catalog';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  lessons: Lesson[];
+  current?: string;
+  /** Plain in-page list (home): no drawer, no close button. */
+  static?: boolean;
+  /** Which card `current` belongs to: the lesson being read, or the cheatsheet being viewed. */
+  section?: 'course' | 'sheets';
+}
+
+const { lang, lessons, current, static: isStatic = false, section = 'course' } = Astro.props;
+const groups = catalogGroups(lessons);
+const trees = [
+  { kind: 'course', title: t(lang, 'course'), keyPrefix: '', href: (slug: string) => `/${lang}/lessons/${slug}/` },
+  { kind: 'sheets', title: t(lang, 'cheatsheets'), keyPrefix: 'sheets:', href: (slug: string) => `/${lang}/lessons/${slug}/cheatsheet/` },
+] as const;
+---
+<aside class:list={['course-tree', { 'course-tree--static': isStatic }]} id="course-tree" aria-label={t(lang, 'course')}>
+  {!isStatic && <button class="btn btn--small course-tree__close" type="button" data-action="toggle-tree" data-js-only>{t(lang, 'close')}</button>}
+  {/* Two cards with the same shape: the course (theory) and its cheatsheets, in their own colour.
+      Both levels fold with plain <details>: works without JS; tree-folds.ts remembers what was folded. */}
+  {trees.map(({ kind, title, keyPrefix, href }) => (
+    <section class:list={['tree-card', `tree-card--${kind}`]} aria-labelledby={`${kind}-tree-title`}>
+      <details class="course-tree__root" open data-tree-key={`${keyPrefix}root`}>
+        <summary class="course-tree__head">
+          <h2 id={`${kind}-tree-title`} class="course-tree__title">{title}</h2>
+        </summary>
+        {groups.map(({ cat, items }) => (
+          <details
+            class="course-tree__group"
+            open
+            data-tree-key={`${keyPrefix}${cat}`}
+            data-current={kind === section && items.some((i) => i.slug === current) ? 'true' : undefined}
+          >
+            <summary class="course-tree__cat">
+              <span>{t(lang, cat)}</span>
+              <span class="course-tree__count">{items.filter((i) => i.lesson).length}/{items.length}</span>
+            </summary>
+            <ul role="list">
+              {items.map(({ slug, name, lesson: l }) => (
+                <li>
+                  {l ? (
+                    kind === 'course' ? (
+                      <a
+                        class="course-tree__item"
+                        href={href(slug)}
+                        aria-current={section === 'course' && slug === current ? 'page' : undefined}
+                        data-lesson-link={slug}
+                      >
+                        <span class="course-tree__name">{l.texts[lang].title}</span>
+                        <DoneMark lang={lang} />
+                        <span class="course-tree__meta">{l.texts[lang].minutes} {t(lang, 'minutes')}</span>
+                      </a>
+                    ) : (
+                      <a class="course-tree__item" href={href(slug)} aria-current={section === 'sheets' && slug === current ? 'page' : undefined}>
+                        <span class="course-tree__name">{l.texts[lang].title}</span>
+                        <span class="course-tree__meta" aria-hidden="true">↗</span>
+                      </a>
+                    )
+                  ) : (
+                    <span class="course-tree__item course-tree__item--soon">
+                      <span class="course-tree__name">{name}</span>
+                      <span class="course-tree__meta">{t(lang, 'comingSoon')}</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </details>
+    </section>
+  ))}
+</aside>

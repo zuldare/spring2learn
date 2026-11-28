@@ -1,0 +1,28 @@
+---
+// Root: picks /es/ or /en/ from the browser languages (spec §5.3).
+import { SITE_URL } from '../config';
+const site = Astro.site ?? new URL(SITE_URL);
+const href = (path: string) => new URL(path, site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>spring2learn — Spring, step by step, to certification</title>
+    <meta name="description" content="An interactive course to pass the Spring Professional certification, with isometric diagrams and real Spring Boot code." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="es" href={href('/es/')} />
+    <link rel="alternate" hreflang="en" href={href('/en/')} />
+    <link rel="alternate" hreflang="x-default" href={href('/')} />
+    <script is:inline>
+      location.replace((navigator.languages || [navigator.language || '']).some(function (l) { return l.startsWith('es'); }) ? '/es/' : '/en/');
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <p><a href="/es/" hreflang="es" lang="es">spring2learn en español</a></p>
+      <p><a href="/en/" hreflang="en">spring2learn in English</a></p>
+    </noscript>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+---
+import '../styles/code.css';
+import '../styles/lesson.css';
+import BaseLayout from './BaseLayout.astro';
+import CodePanel from '../components/CodePanel.astro';
+import CourseTree from '../components/CourseTree.astro';
+import IsoCanvas from '../components/IsoCanvas.astro';
+import StepBar from '../components/StepBar.astro';
+import DonateCard from '../components/DonateCard.astro';
+import Quiz from '../components/Quiz.astro';
+import RunItLink from '../components/RunItLink.astro';
+import StepPanel from '../components/StepPanel.astro';
+import type { Lesson } from '../engine/types';
+import { resolveSteps } from '../lib/lessons';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  lesson: Lesson;
+  lessons: Lesson[];
+}
+
+const { lang, lesson, lessons } = Astro.props;
+const text = lesson.texts[lang];
+const steps = resolveSteps(lesson, lang);
+const ids = steps.map((s) => s.id);
+
+// Progressive enhancement: without JS every step is shown in order. With JS,
+// the inline script at the top of the article sets data-step before the steps
+// are parsed (so the first paint already shows a single step) and the player
+// keeps it in sync; only the current step stays visible.
+const stepCss = [
+  ...ids.map((id) => `[data-lesson][data-step]:not([data-step="${id}"]) [data-step-id="${id}"]{display:none}`),
+  `html.js [data-lesson]:not([data-step]) [data-step-id]:not([data-step-id="${ids[0]}"]){display:none}`,
+].join('\n');
+// `<` is escaped so the JSON can never close the script element.
+const sceneJson = JSON.stringify(lesson.scene).replace(/</g, '\\u003c');
+---
+<BaseLayout lang={lang} title={`${text.title} — spring2learn`} description={text.summary} path={`/lessons/${lesson.slug}/`} hasTree>
+  <Fragment slot="head" set:html={`<style>${stepCss}</style>`} />
+  <div class="lesson-shell">
+    <CourseTree lang={lang} lessons={lessons} current={lesson.slug} />
+    <article class="lesson" data-lesson={lesson.slug} data-steps={steps.length} tabindex="0" aria-labelledby="lesson-title">
+      {/* Initial step before first paint; mirrors the resume rule in scripts/lesson.ts:
+          a valid #step-<id> wins, else the saved step (0 < step < n), else the first. */}
+      <script is:inline define:vars={{ ids, slug: lesson.slug }}>
+        var root = document.currentScript.parentElement, id = ids[0], fromHash = null;
+        try {
+          var m = /^#step-(.+)$/.exec(location.hash);
+          if (m && ids.indexOf(decodeURIComponent(m[1])) >= 0) fromHash = decodeURIComponent(m[1]);
+        } catch (e) {}
+        if (fromHash !== null) id = fromHash;
+        else try {
+          var p = JSON.parse(localStorage.getItem('s2l:progress'));
+          var n = p && p.lessons && p.lessons[slug] && p.lessons[slug].step;
+          if (typeof n === 'number' && n % 1 === 0 && n > 0 && n < ids.length) id = ids[n];
+        } catch (e) {}
+        root.dataset.step = id;
+      </script>
+      <div class="lesson__main">
+      <header class="lesson__head">
+        <h1 class="lesson__title" id="lesson-title">{text.title}</h1>
+        <dl class="lesson__lede">
+          <div class="lesson__intent"><dt>{t(lang, 'intent')}</dt><dd>{text.recap.intent}</dd></div>
+          <div class="lesson__application"><dt>{t(lang, 'application')}</dt><dd>{text.summary}</dd></div>
+        </dl>
+      </header>
+      <IsoCanvas scene={lesson.scene} steps={steps} label={text.title} />
+      <StepBar lang={lang} steps={steps} />
+      <StepPanel lang={lang} steps={steps} cheatsheetHref={`/${lang}/lessons/${lesson.slug}/cheatsheet/`} />
+      <CodePanel lang={lang} steps={steps} />
+      </div>
+      <div class="lesson-end">
+        <Quiz lang={lang} slug={lesson.slug} questions={text.quiz} />
+        <p class="lesson-end__run"><RunItLink lang={lang} lesson={lesson} class="btn" /></p>
+        <DonateCard lang={lang} />
+      </div>
+      <script type="application/json" data-lesson-scene set:html={sceneJson} />
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/lesson';
+  import '../scripts/tree-folds';
+  import '../scripts/quiz';
+</script>
