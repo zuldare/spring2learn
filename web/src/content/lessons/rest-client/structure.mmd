@@ -1,0 +1,37 @@
+classDiagram
+  direction LR
+  class WodClient {
+    <<@Component>>
+    -rest: RestClient
+    +today() Wod
+    +byName(String) Wod
+  }
+  class LegacyWodClient {
+    <<@Component>>
+    -rest: RestTemplate
+    +today() Wod
+    +publish(Wod) URI
+  }
+  class RestTemplate {
+    <<template>>
+    +getForObject(url, Class, vars) T
+    +getForEntity(url, Class, vars) ResponseEntity
+    +postForLocation(url, body) URI
+    +put(url, body, vars)
+    +delete(url, vars)
+    +exchange(url, method, entity, type) ResponseEntity
+  }
+  class RestClient {
+    <<fluent>>
+    +get() / post() / put() / delete()
+    +uri(...) retrieve() body(T)
+  }
+  class RestClientResponseException {
+    <<unchecked>>
+  }
+  WodClient --> RestClient
+  LegacyWodClient --> RestTemplate
+  RestTemplate ..> HttpMessageConverter
+  RestClient ..> HttpMessageConverter
+  RestClientResponseException <|-- HttpClientErrorException : 4xx
+  RestClientResponseException <|-- HttpServerErrorException : 5xx

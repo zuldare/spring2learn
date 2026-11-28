@@ -75,5 +75,6 @@
     <module>data/spring-data-jpa</module>
     <module>web/spring-mvc</module>
     <module>web/rest-controllers</module>
+    <module>web/rest-client</module>
   </modules>
 </project>
