@@ -77,5 +77,6 @@
     <module>web/rest-controllers</module>
     <module>web/rest-client</module>
     <module>testing/spring-test</module>
+    <module>testing/boot-test</module>
   </modules>
 </project>

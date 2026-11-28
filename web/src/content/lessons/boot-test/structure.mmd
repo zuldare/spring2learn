@@ -1,0 +1,11 @@
+flowchart TB
+  q{"What do you want to test?"}
+  q -- "one class, its logic" --> unit["Unit test<br/>JUnit + Mockito, no Spring"]
+  q -- "a controller: routes, JSON, status" --> web["@WebMvcTest(Controller.class)<br/>+ @MockitoBean for its services"]
+  q -- "repositories / queries" --> data["@DataJpaTest · @JdbcTest<br/>embedded DB, rollback"]
+  q -- "JSON mapping" --> json["@JsonTest<br/>JacksonTester"]
+  q -- "a REST client" --> client["@RestClientTest<br/>MockRestServiceServer"]
+  q -- "everything wired together" --> full["@SpringBootTest"]
+  full -- "webEnvironment = MOCK (default)" --> mock["@AutoConfigureMockMvc<br/>MockMvc, no server"]
+  full -- "RANDOM_PORT / DEFINED_PORT" --> real["real Tomcat<br/>TestRestTemplate + @LocalServerPort"]
+  full -. "replace an external bean" .-> mb["@MockitoBean / @TestConfiguration"]
