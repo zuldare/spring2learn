@@ -80,5 +80,6 @@
     <module>testing/boot-test</module>
     <module>security/security-architecture</module>
     <module>security/security-authorization</module>
+    <module>boot/boot-intro</module>
   </modules>
 </project>

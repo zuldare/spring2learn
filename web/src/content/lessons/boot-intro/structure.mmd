@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor D as java -jar box.jar
+  participant L as JarLauncher
+  participant S as SpringApplication
+  participant E as Environment
+  participant C as ApplicationContext
+  participant T as Embedded Tomcat
+  participant R as Runners
+  D->>L: Main-Class
+  L->>S: BoxApplication.main(args) → run()
+  S->>E: properties, profiles, --args
+  S->>C: create (servlet / reactive / none, from the classpath)
+  S->>C: refresh: @ComponentScan + @EnableAutoConfiguration + beans
+  C->>T: start web server
+  S-->>S: ApplicationStartedEvent
+  S->>R: CommandLineRunner / ApplicationRunner (@Order)
+  S-->>S: ApplicationReadyEvent
+  S-->>D: ConfigurableApplicationContext
