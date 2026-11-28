@@ -76,5 +76,6 @@
     <module>web/spring-mvc</module>
     <module>web/rest-controllers</module>
     <module>web/rest-client</module>
+    <module>testing/spring-test</module>
   </modules>
 </project>

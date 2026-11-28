@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant J as JUnit 5
+  participant E as SpringExtension
+  participant M as TestContextManager
+  participant C as Context cache
+  participant X as ApplicationContext
+  J->>E: before all (test class)
+  E->>M: getTestContext()
+  M->>C: get(key = classes + profiles + properties + …)
+  alt cached
+    C-->>M: existing context
+  else not cached
+    C->>X: create and refresh
+    X-->>C: stored under the key
+  end
+  M->>J: inject @Autowired fields into the test instance
+  J->>M: before each: @Sql, begin @Transactional
+  J->>J: test method
+  J->>M: after each: rollback (unless @Commit)
+  opt @DirtiesContext
+    M->>C: remove and close the context
+  end
