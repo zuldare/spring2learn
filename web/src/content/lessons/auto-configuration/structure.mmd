@@ -1,0 +1,14 @@
+flowchart TB
+  app["@SpringBootApplication<br/>(@EnableAutoConfiguration)"] --> user["1 · your configuration<br/>(@ComponentScan, @Bean)"]
+  app --> imports["2 · META-INF/spring/…AutoConfiguration.imports<br/>(every jar)"]
+  imports --> auto["ScoreboardAutoConfiguration<br/>«@AutoConfiguration»"]
+  auto --> c1{"@ConditionalOnProperty<br/>box.scoreboard.enabled != false"}
+  c1 -- no --> off["nothing created"]
+  c1 -- yes --> c2{"@ConditionalOnMissingBean<br/>Scoreboard already defined?"}
+  c2 -- yes --> backoff["back off: your bean wins"]
+  c2 -- no --> bean["ConsoleScoreboard"]
+  auto --> c3{"@ConditionalOnWebApplication<br/>+ @ConditionalOnClass DispatcherServlet"}
+  c3 -- yes --> web["ScoreboardController"]
+  auto --> c4{"@ConditionalOnClass JdbcTemplate"}
+  c4 -- no --> skip["skipped (negative match)"]
+  auto -. "debug=true" .-> report["condition evaluation report"]
