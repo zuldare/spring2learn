@@ -68,5 +68,6 @@
     <module>core/properties-profiles</module>
     <module>core/bean-lifecycle</module>
     <module>core/aop-concepts</module>
+    <module>core/aop-advice</module>
   </modules>
 </project>

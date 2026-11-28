@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant C as PaymentController
+  participant O as OuterAspect «@Order(1)»
+  participant A as PaymentAspect «@Order(2)»
+  participant T as PaymentService «target»
+  C->>O: charge("Ana", 79)
+  O->>A: @Around in (outer)
+  A->>A: @Around in
+  A->>A: @Before (may throw to stop)
+  A->>T: proceed()
+  alt returns normally
+    T-->>A: receipt
+    A->>A: @AfterReturning(receipt)
+  else throws CardDeclinedException
+    T-->>A: exception
+    A->>A: @AfterThrowing(ex), still propagates
+  end
+  A->>A: @After (finally)
+  A->>A: @Around out
+  A-->>O: result
+  O-->>C: @Around out (outer)
