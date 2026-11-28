@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as RenewalController
+  participant P as RenewalService proxy
+  participant M as PlatformTransactionManager
+  participant S as RenewalService
+  participant R as Repositories
+  C->>P: renew("Leo", 1, 79)
+  P->>M: getTransaction() (BEGIN, connection bound to thread)
+  P->>S: renew(...)
+  S->>R: extend() and debit()
+  alt returns normally, or checked exception
+    P->>M: commit()
+  else RuntimeException / Error
+    P->>M: rollback()
+  end
+  P-->>C: result or exception
