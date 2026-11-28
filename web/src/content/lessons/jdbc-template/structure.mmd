@@ -1,0 +1,40 @@
+classDiagram
+  direction LR
+  class AthleteRepository {
+    <<@Repository>>
+    +count() int
+    +findByDivision(String) List~Athlete~
+    +add(name, division) long
+  }
+  class JdbcTemplate {
+    <<template>>
+    +queryForObject(sql, Class, args) T
+    +query(sql, RowMapper, args) List~T~
+    +query(sql, ResultSetExtractor, args) T
+    +query(sql, RowCallbackHandler, args) void
+    +update(sql, args) int
+  }
+  class RowMapper {
+    <<callback>>
+    +mapRow(ResultSet, int) T
+  }
+  class ResultSetExtractor {
+    <<callback>>
+    +extractData(ResultSet) T
+  }
+  class RowCallbackHandler {
+    <<callback>>
+    +processRow(ResultSet) void
+  }
+  class DataAccessException {
+    <<unchecked>>
+  }
+  AthleteRepository --> JdbcTemplate
+  JdbcTemplate --> DataSource
+  JdbcTemplate ..> RowMapper : calls per row
+  JdbcTemplate ..> ResultSetExtractor : calls once
+  JdbcTemplate ..> RowCallbackHandler : calls per row
+  JdbcTemplate ..> DataAccessException : translates SQLException
+  DataAccessException <|-- DuplicateKeyException
+  DataAccessException <|-- IncorrectResultSizeDataAccessException
+  IncorrectResultSizeDataAccessException <|-- EmptyResultDataAccessException

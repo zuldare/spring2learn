@@ -69,5 +69,6 @@
     <module>core/bean-lifecycle</module>
     <module>core/aop-concepts</module>
     <module>core/aop-advice</module>
+    <module>data/jdbc-template</module>
   </modules>
 </project>
