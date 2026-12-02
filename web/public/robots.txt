@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://spring2learn.vercel.app/sitemap-index.xml
+Sitemap: https://spring.2learn.dev/sitemap-index.xml
