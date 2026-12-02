@@ -23,14 +23,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "spring2learn.vercel.app"
         }
       ],
-      "destination": "https://spring.2learn.dev/:path*",
+      "destination": "https://spring.2learn.dev/$1",
       "statusCode": 301
     }
   ]
