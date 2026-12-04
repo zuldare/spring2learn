@@ -33,7 +33,7 @@ function fixture(): [Scene, Record<Locale, LessonText>, Map<string, Snippet>] {
   const snips = new Map<string, Snippet>([
     ['f.java#r', { file: 'f.java', region: 'r', code: 'a\nb\nc', lineCount: 3 }],
   ]);
-  return [scene, { es: textFor(ids), en: textFor(ids) }, snips];
+  return [scene, { es: textFor(ids), en: textFor(ids), fr: textFor(ids), de: textFor(ids) }, snips];
 }
 
 test('valid fixture has no errors', () => expect(validateLesson('demo', ...fixture())).toEqual([]));

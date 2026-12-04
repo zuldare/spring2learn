@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { locales } from '../../src/i18n';
 
-for (const lang of ['es', 'en'] as const) {
+for (const lang of locales) {
   test(`${lang}: the mock exam draws, times and grades by section`, async ({ page }) => {
     await page.goto(`/${lang}/exam/`);
     await page.click('[data-action="start"]');

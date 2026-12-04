@@ -1,10 +1,11 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
+import { locales } from '../../src/i18n';
 
-const titles = { es: 'El contenedor IoC', en: 'The IoC container' } as const;
+const titles = Object.fromEntries(locales.map((l) => [l, readFileSync(fileURLToPath(new URL(`../../src/content/lessons/ioc-container/${l}.md`, import.meta.url)), 'utf8').match(/^title: (.+)$/m)![1].replace(/^"|"$/g, '')]));
 
-for (const lang of ['es', 'en'] as const) {
+for (const lang of locales) {
   const url = `/${lang}/lessons/ioc-container/cheatsheet/`;
 
   test(`${lang}: cheatsheet renders and has no horizontal overflow`, async ({ page }) => {
@@ -56,7 +57,7 @@ test('a cheatsheet keeps the course and cheatsheet cards, with itself marked', a
   await expect(page.locator('#course-tree .tree-card--course [aria-current]')).toHaveCount(0);
 });
 
-for (const lang of ['es', 'en'] as const) {
+for (const lang of locales) {
   test(`${lang}: every cheatsheet prints on at most two A4 pages`, async ({ page }) => {
     test.setTimeout(120_000);
     const over: string[] = [];

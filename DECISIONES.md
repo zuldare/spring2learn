@@ -50,3 +50,11 @@ Registro de las decisiones tomadas en modo noche (2026-11-28), sin poder consult
 | T15 | El simulacro reutiliza los datos de los cuestionarios (`web/src/lib/exam.ts`): baraja preguntas **y opciones**, y guarda la última nota en `localStorage` (`s2l:exam`) | Banco de preguntas separado | Una sola fuente de verdad; cada pregunta enlaza con su lección |
 | T16 | Los ejemplos de seguridad usan HTTP Basic y `InMemoryUserDetailsManager`/`UserDetailsService` propio, con CSRF activado en la lección de autorización para enseñar el 403 | OAuth2/JWT | Es lo que pregunta el examen; OAuth2 queda en DUDAS Q12 |
 | T17 | En los módulos con varias configuraciones (lite/proxy, «antes»), la app escanea solo su paquete web o excluye el paquete `before`, para que el código de ejemplo «malo» no entre en el contexto | Módulos separados para el «antes» | Mantiene un módulo por lección |
+
+## Añadidas el 2026-12-04
+
+| # | Decisión | Alternativas descartadas | Motivo |
+|---|---|---|---|
+| D18 | **Francés y alemán** se añaden como tercer y cuarto idioma (`/fr/`, `/de/`), con las 23 lecciones, cuestionarios, chuletas y UI traducidos. Términos de Spring en inglés, tuteo («tu» / «du») como en el original | Solo traducir la UI; traducción automática en el navegador | Amplía el público europeo; el validador del build exige que los cuatro idiomas tengan los mismos pasos y preguntas |
+| T18 | Los idiomas salen de un único sitio (`locales` en `src/i18n/index.ts`): rutas, hreflang, `og:locale`, selector, redirección de la raíz y tests recorren esa lista | Listas `['es','en']` repartidas | Añadir un quinto idioma es un diccionario más y un `.md` por lección |
+| T19 | La raíz `/` elige el **primer idioma de las preferencias del navegador** que esté soportado (antes: `es` si aparecía en cualquier posición) y si no, inglés | Mantener la regla anterior | Con cuatro idiomas, respetar el orden de preferencia es lo correcto |

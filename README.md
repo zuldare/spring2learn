@@ -19,7 +19,7 @@ An interactive course to prepare the *Spring Certified Professional* exam, sibli
 
 ## What it is
 
-23 short lessons (about 13–15 minutes each), in **English and Spanish**, covering the six sections of the *Spring Certified Professional* exam. Each lesson is an **animated isometric diagram** built step by step next to the **real Java code** of a CrossFit box Spring Boot application, with the key lines highlighted.
+23 short lessons (about 13–15 minutes each), in **English, Spanish, French and German**, covering the six sections of the *Spring Certified Professional* exam. Each lesson is an **animated isometric diagram** built step by step next to the **real Java code** of a CrossFit box Spring Boot application, with the key lines highlighted.
 
 - 🧭 **Lesson arc**: the problem at the box → how Spring solves it → the request step by step → what happens inside → **exam traps** → recap.
 - ⚠️ **Exam callouts** with the typical trick questions, and notes wherever Spring Boot 4 differs from what the exam asks (`@MockBean` → `@MockitoBean`, `WebSecurityConfigurerAdapter`, etc.).

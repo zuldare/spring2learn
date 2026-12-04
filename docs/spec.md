@@ -77,7 +77,7 @@ Ficheros por lección en `web/src/content/lessons/<slug>/`: `scene.ts`, `es.md`,
 2. Toda referencia (entidades, enlaces, paquetes) existe.
 3. Cada fragmento `// @step:<region>` … `// @end` existe una vez bajo `examples/`, y las líneas resaltadas están dentro.
 4. Entre 6 y 10 pasos; entre **4 y 8** preguntas; `answer` válido.
-5. Cada paso tiene `@describe:` en los dos idiomas.
+5. Cada paso tiene `@describe:` en todos los idiomas (es, en, fr, de).
 6. `recap.related` solo contiene slugs del catálogo distintos de la propia lección.
 
 Guardas extra en tests: paridad de respuestas es/en, respuestas correctas repartidas entre posiciones, ningún solape en ningún paso de ningún diagrama (e2e), chuletas que dibujan su UML e imprimen en ≤ 2 A4, sin scroll horizontal a 320 px.

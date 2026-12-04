@@ -1,8 +1,10 @@
 ---
-// Root: picks /es/ or /en/ from the browser languages (spec §5.3).
+// Root: picks the locale from the browser languages, in the user's preference order (spec §5.3).
 import { SITE_URL } from '../config';
+import { localeNames, locales } from '../i18n';
 const site = Astro.site ?? new URL(SITE_URL);
 const href = (path: string) => new URL(path, site).href;
+const supported = JSON.stringify(locales);
 ---
 <!doctype html>
 <html lang="en">
@@ -12,17 +14,22 @@ const href = (path: string) => new URL(path, site).href;
     <title>spring2learn — Spring, step by step, to certification</title>
     <meta name="description" content="An interactive course to pass the Spring Professional certification, with isometric diagrams and real Spring Boot code." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="es" href={href('/es/')} />
-    <link rel="alternate" hreflang="en" href={href('/en/')} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={href(`/${l}/`)} />)}
     <link rel="alternate" hreflang="x-default" href={href('/')} />
-    <script is:inline>
-      location.replace((navigator.languages || [navigator.language || '']).some(function (l) { return l.startsWith('es'); }) ? '/es/' : '/en/');
+    <script is:inline define:vars={{ supported }}>
+      var locs = JSON.parse(supported);
+      var prefs = navigator.languages || [navigator.language || ''];
+      var pick = 'en';
+      for (var i = 0; i < prefs.length; i++) {
+        var base = (prefs[i] || '').toLowerCase().split('-')[0];
+        if (locs.indexOf(base) !== -1) { pick = base; break; }
+      }
+      location.replace('/' + pick + '/');
     </script>
   </head>
   <body>
     <noscript>
-      <p><a href="/es/" hreflang="es" lang="es">spring2learn en español</a></p>
-      <p><a href="/en/" hreflang="en">spring2learn in English</a></p>
+      {locales.map((l) => <p><a href={`/${l}/`} hreflang={l} lang={l}>spring2learn — {localeNames[l]}</a></p>)}
     </noscript>
   </body>
 </html>

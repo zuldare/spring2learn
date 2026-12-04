@@ -19,7 +19,7 @@ Un curso interactivo para preparar el examen *Spring Certified Professional*, he
 
 ## Qué es
 
-23 lecciones cortas (unos 13–15 minutos), en **español e inglés**, que cubren las seis secciones del examen *Spring Certified Professional*. Cada lección es un **diagrama isométrico animado** que se construye paso a paso junto al **código Java real** de una aplicación Spring Boot del box de CrossFit, con las líneas importantes resaltadas.
+23 lecciones cortas (unos 13–15 minutos), en **español, inglés, francés y alemán**, que cubren las seis secciones del examen *Spring Certified Professional*. Cada lección es un **diagrama isométrico animado** que se construye paso a paso junto al **código Java real** de una aplicación Spring Boot del box de CrossFit, con las líneas importantes resaltadas.
 
 - 🧭 **Arco de cada lección**: el problema en el box → cómo lo resuelve Spring → la petición paso a paso → qué pasa por dentro → **trampas de examen** → resumen.
 - ⚠️ **Callouts de examen** con las preguntas trampa típicas, y avisos donde Spring Boot 4 difiere de lo que pregunta el examen (`@MockBean` → `@MockitoBean`, `WebSecurityConfigurerAdapter`, etc.).

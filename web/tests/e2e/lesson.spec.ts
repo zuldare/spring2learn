@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { locales } from '../../src/i18n';
 
-for (const lang of ['es', 'en'])
+for (const lang of locales)
   for (const theme of ['paper', 'blueprint', 'dark'])
     test(`${lang}/${theme}: walk all steps with keyboard`, async ({ page }) => {
       await page.addInitScript(t => localStorage.setItem('s2l:theme', JSON.stringify(t)), theme);
@@ -162,12 +163,12 @@ test('the theme button cycles paper → blueprint → dark → paper and remembe
 
 for (const width of [1440, 375])
   test(`no step text overflows its panel sideways, in any lesson or language (${width}px)`, async ({ page }) => {
-    test.setTimeout(360_000);   // walks every step of every lesson in two languages; grows with the course
+    test.setTimeout(360_000);   // walks every step of every lesson in every language; grows with the course
     const { readdirSync } = await import('node:fs');
     const slugs = readdirSync('src/content/lessons').filter((d) => !d.startsWith('_'));
     await page.setViewportSize({ width, height: 900 });
     const offenders: string[] = [];
-    for (const lang of ['es', 'en'])
+    for (const lang of locales)
       for (const slug of slugs) {
         await page.goto(`/${lang}/lessons/${slug}/`);
         const ids = await page.locator('.step-text').evaluateAll((els) => els.map((e) => e.getAttribute('data-step-id')));

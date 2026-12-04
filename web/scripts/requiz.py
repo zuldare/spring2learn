@@ -1,7 +1,7 @@
-"""Move the correct option of quiz question N (1-based) to position P (0-based) in es.md and en.md."""
+"""Move the correct option of quiz question N (1-based) to position P (0-based) in every locale file."""
 import sys, re, yaml
 slug, moves = sys.argv[1], [tuple(map(int, m.split(':'))) for m in sys.argv[2:]]
-for lang in ('es', 'en'):
+for lang in ('es', 'en', 'fr', 'de'):
     path = f'{slug}/{lang}.md'
     src = open(path).read()
     fm_end = src.index('\n---\n', 4)

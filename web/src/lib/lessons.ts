@@ -27,7 +27,7 @@ type SceneModule = { default: Scene; category: Category };
 const examplesRoot = resolve(process.cwd(), '../examples') // cwd is web/ under vitest and astro build;
 
 const scenes = import.meta.glob<SceneModule>('../content/lessons/*/scene.ts', { eager: true });
-const texts = import.meta.glob<string>('../content/lessons/*/{es,en}.md', {
+const texts = import.meta.glob<string>('../content/lessons/*/{es,en,fr,de}.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -35,7 +35,7 @@ const texts = import.meta.glob<string>('../content/lessons/*/{es,en}.md', {
 const fixtureScenes = import.meta.glob<SceneModule>('../content/lessons/__fixtures__/*/scene.ts', {
   eager: true,
 });
-const fixtureTexts = import.meta.glob<string>('../content/lessons/__fixtures__/*/{es,en}.md', {
+const fixtureTexts = import.meta.glob<string>('../content/lessons/__fixtures__/*/{es,en,fr,de}.md', {
   query: '?raw',
   import: 'default',
   eager: true,
